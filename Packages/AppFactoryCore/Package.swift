@@ -14,7 +14,8 @@ let package = Package(
         .library(name: "Persistence", targets: ["Persistence"]),
         .library(name: "FileSystem", targets: ["FileSystem"]),
         .library(name: "Keychain", targets: ["Keychain"]),
-        .library(name: "Analytics", targets: ["Analytics"])
+        .library(name: "Analytics", targets: ["Analytics"]),
+        .library(name: "DI", targets: ["DI"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -84,6 +85,15 @@ let package = Package(
             name: "AnalyticsTests",
             dependencies: ["Analytics"],
             path: "Tests/AnalyticsTests"
+        ),
+        .target(
+            name: "DI",
+            path: "Sources/DI"
+        ),
+        .testTarget(
+            name: "DITests",
+            dependencies: ["DI"],
+            path: "Tests/DITests"
         )
     ]
 )
