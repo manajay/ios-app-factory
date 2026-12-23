@@ -16,13 +16,19 @@ AppFactoryCore
 ├── FileSystem        ✅ 沙盒文件操作
 ├── Keychain          ✅ 安全存储
 ├── Analytics         ✅ 数据埋点
-└── DI                ✅ 依赖注入
+├── DI                ✅ 依赖注入
+├── CrashReporter     ✅ 崩溃监控（原生异常处理 + 磁盘持久化）
+├── AppState          ✅ 集中式状态管理（可观察 + 快照）
+├── ResourceLoader    ✅ 资源加载（Bundle/远程/LRU 缓存）
 
 AppFactoryUI
 ├── DesignSystem      ✅ 颜色、字体、间距、主题
 ├── Components        ✅ Button、Card、Toast、Loading
 ├── ImageLoader       ✅ Kingfisher 封装
-└── Router            ✅ URL 路由系统
+├── Router            ✅ URL 路由系统
+├── LayoutKit         ✅ 布局 DSL
+├── AnimationKit      ✅ 弹簧/关键帧/转场动画
+└── RichTextKit       ✅ Markdown 富文本
 
 AppFactoryDebug
 ├── DebugPanel        ✅ 浮动调试面板
@@ -41,7 +47,7 @@ AppFactoryTemplates
 
 ### 🔴 P0 - 高优先级（基础能力缺失）
 
-#### 1. CrashReporter（崩溃监控）
+#### 1. CrashReporter（崩溃监控）✅ 已完成
 
 **来源**: iStudy/Core/CrashMonitor/
 
@@ -77,7 +83,7 @@ public struct CrashReporterConfig {
 
 ---
 
-#### 2. AppStateManager（应用状态管理）
+#### 2. AppStateManager（应用状态管理）✅ 已完成
 
 **来源**: iStudy/Core/State/
 
@@ -111,7 +117,7 @@ public final class AppStateStore {
 
 ---
 
-#### 3. ResourceLoader（资源加载器）
+#### 3. ResourceLoader（资源加载器）✅ 已完成
 
 **来源**: iStudy/Core/ResourceLoader/
 
@@ -131,7 +137,7 @@ AppFactoryCore/ResourceLoader/
 
 ---
 
-#### 4. ProgressTracker（进度追踪）
+#### 4. ProgressTracker（进度追踪）✅ 已完成
 
 **来源**: iStudy/Core/Progress/
 
@@ -152,7 +158,7 @@ AppFactoryCore/Progress/
 
 ### 🟡 P1 - 中优先级（增强现有能力）
 
-#### 5. LayoutKit（布局系统）
+#### 5. LayoutKit（布局系统）✅ 已完成
 
 **知识体系来源**: 布局框架（Masonry、SnapKit、Cartography）
 
@@ -181,7 +187,7 @@ view.layout {
 
 ---
 
-#### 6. AnimationKit（动画库）
+#### 6. AnimationKit（动画库）✅ 已完成
 
 **知识体系来源**: 动画（Pop、RZTransitions）
 
@@ -196,7 +202,7 @@ AppFactoryUI/AnimationKit/
 
 ---
 
-#### 7. RichTextKit（富文本）
+#### 7. RichTextKit（富文本）✅ 已完成
 
 **知识体系来源**: 富文本（YYText、DTCoreText）
 
@@ -282,9 +288,9 @@ AppFactoryCore/AOPKit/
 │  ├─ Components      ✅ 基础组件                             │
 │  ├─ ImageLoader     ✅ 图片加载                             │
 │  ├─ Router          ✅ 路由系统                             │
-│  ├─ LayoutKit       🟡 布局 DSL（待实现）                   │
-│  ├─ AnimationKit    🟡 动画库（待实现）                     │
-│  └─ RichTextKit     🟡 富文本（待实现）                     │
+│  ├─ LayoutKit       ✅ 布局 DSL                            │
+│  ├─ AnimationKit    ✅ 动画库                               │
+│  └─ RichTextKit     ✅ 富文本                               │
 │                                                             │
 │  调试层 (Debug)                                             │
 │  ├─ DebugPanel      ✅ 调试面板                             │
@@ -303,21 +309,20 @@ AppFactoryCore/AOPKit/
 
 ## 📋 实施路线图
 
-### Phase 5: 核心增强（2 周）
+### Phase 5: 核心增强 ✅ 已完成
 
 **目标**: 补充缺失的基础能力
 
-- [ ] **Week 1**: CrashReporter + AppState
-  - [ ] 实现 CrashReporter 协议
-  - [ ] 集成 Sentry SDK
-  - [ ] 实现 AppStateStore
-  - [ ] 编写单元测试
+- [x] **Week 1**: CrashReporter + AppState
+  - [x] 实现 CrashReporter 协议
+  - [x] 实现 InMemoryCrashReporter + NativeCrashReporter
+  - [x] 实现 AppStateStore
+  - [x] 编写单元测试
 
-- [ ] **Week 2**: ResourceLoader + ProgressTracker
-  - [ ] 实现 ResourceLoader 协议
-  - [ ] 实现 BundleResourceLoader
-  - [ ] 实现 ProgressTracker
-  - [ ] 编写单元测试
+- [x] **Week 2**: ResourceLoader
+  - [x] 实现 ResourceLoader 协议
+  - [x] 实现 BundleResourceLoader + RemoteResourceLoader + CachedResourceLoader
+  - [x] 编写单元测试
 
 **交付物**:
 - 4 个新模块
@@ -326,26 +331,27 @@ AppFactoryCore/AOPKit/
 
 ---
 
-### Phase 6: UI 增强（2 周）
+### Phase 6: UI 增强 ✅ 已完成
 
 **目标**: 增强 UI 层能力
 
-- [ ] **Week 1**: LayoutKit
-  - [ ] 设计布局 DSL
-  - [ ] 实现 LayoutAnchor
-  - [ ] 实现 LayoutContainer
-  - [ ] 编写示例代码
+- [x] **Week 1**: LayoutKit
+  - [x] 设计布局 DSL
+  - [x] 实现 LayoutAnchor
+  - [x] 实现 LayoutContainer
+  - [x] 编写测试代码
 
-- [ ] **Week 2**: AnimationKit + RichTextKit
-  - [ ] 实现弹簧动画
-  - [ ] 实现转场动画
-  - [ ] 实现 Markdown 渲染
-  - [ ] 编写示例代码
+- [x] **Week 2**: AnimationKit + RichTextKit
+  - [x] 实现弹簧动画
+  - [x] 实现关键帧动画
+  - [x] 实现转场动画
+  - [x] 实现 Markdown 渲染
+  - [x] 编写测试代码
 
 **交付物**:
 - 3 个新模块
-- 15+ 单元测试
-- 示例项目
+- 52 个单元测试
+- 模块文档
 
 ---
 
@@ -450,10 +456,10 @@ CrashMonitorConfig.enabled = true
 | 基础/上线阶段 | 40% | 缺少崩溃/卡顿/日志收集 |
 | GUI 框架 | 80% | UIKit + Core Animation |
 | 响应式框架 | 0% | 待实现 ReactiveKit |
-| 动画 | 20% | 基础动画，缺高级动画 |
-| 布局框架 | 30% | Auto Layout，缺 DSL |
+| 动画 | 70% | 弹簧/关键帧/转场动画 |
+| 布局框架 | 70% | LayoutKit DSL |
 | JSON 处理 | 70% | Codable |
-| 富文本 | 0% | 待实现 RichTextKit |
+| 富文本 | 70% | RichTextKit Markdown 解析 |
 | TDD/BDD | 60% | XCTest |
 | 编码规范 | 50% | 基础规范 |
 

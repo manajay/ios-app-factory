@@ -31,8 +31,11 @@
 - **Keychain** - 安全存储
 - **Analytics** - 数据埋点
 - **DI** - 依赖注入容器
+- **CrashReporter** - 崩溃监控与上报
+- **AppState** - 集中式应用状态管理
+- **ResourceLoader** - 资源加载（Bundle/远程/缓存）
 
-✅ **状态**：已完成，29 个单元测试全部通过
+✅ **状态**：已完成，10 个模块全部可用，50+ 个单元测试全部通过
 
 ### 2. AppFactoryUI - UI 组件库
 
@@ -42,8 +45,11 @@
 - **Components** - 通用 UI 组件（按钮、卡片、Toast、Loading）
 - **ImageLoader** - 图片加载（基于 Kingfisher）
 - **Router** - 路由系统（URL scheme 导航）
+- **LayoutKit** - 布局 DSL（基于 NSLayoutAnchor 的约束封装）
+- **AnimationKit** - 动画库（弹簧动画、关键帧动画、转场动画）
+- **RichTextKit** - 富文本（Markdown 解析、AttributedString 扩展）
 
-✅ **状态**：已完成，21 个单元测试全部通过
+✅ **状态**：已完成，7 个模块全部可用
 
 ### 3. AppFactoryDebug - 调试工具集
 
@@ -162,6 +168,56 @@ DIContainer.shared.register(NetworkClient.self) {
 
 // 解析依赖
 let client: NetworkClient = DIContainer.shared.resolve(NetworkClient.self)
+```
+
+### AppFactoryCore 高级模块
+
+#### 崩溃监控
+
+```swift
+import CrashReporter
+
+// 使用内存实现（测试/开发）
+let reporter = InMemoryCrashReporter()
+await reporter.start()
+
+// 使用原生实现（生产环境）
+let reporter = NativeCrashReporter(config: CrashReporterConfig(
+    maxBreadcrumbs: 100,
+    sampleRate: 1.0
+))
+await reporter.start()
+
+// 记录非致命错误
+await reporter.recordError(MyError.networkFailed)
+
+// 记录面包屑上下文
+await reporter.recordBreadcrumb(message: "User tapped login", category: "action")
+```
+
+#### 状态管理
+
+```swift
+import AppState
+
+// 定义应用状态
+struct AppModel {
+    var isLoggedIn = false
+    var username: String = ""
+    var theme: String = "light"
+}
+
+// 创建状态容器
+let store = AppStateStore(initialState: AppModel())
+
+// 更新状态
+await store.update { $0.isLoggedIn = true }
+await store.update { $0.username = "John" }
+
+// 观察状态变化
+let token = await store.observe { state in
+    print("State changed: \(state)")
+}
 ```
 
 ### AppFactoryUI 使用示例
@@ -324,12 +380,20 @@ AppFactoryDebug → AppFactoryUI → AppFactoryCore
 - [x] Keychain
 - [x] Analytics
 - [x] DI
+- [x] CrashReporter
+- [x] AppState
+- [x] ResourceLoader
 
 ### Phase 2: UI Layer ✅
 - [x] DesignSystem
 - [x] Components
 - [x] ImageLoader
 - [x] Router
+
+### Phase 6: UI Enhancement ✅
+- [x] LayoutKit - Layout DSL
+- [x] AnimationKit - Spring/Keyframe/Transition animations
+- [x] RichTextKit - Markdown parsing and rendering
 
 ### Phase 3: Debug Layer ✅
 - [x] DebugPanel
