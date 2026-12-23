@@ -9,7 +9,8 @@ let package = Package(
         .macOS(.v12)
     ],
     products: [
-        .library(name: "Networking", targets: ["Networking"])
+        .library(name: "Networking", targets: ["Networking"]),
+        .library(name: "AppFactoryLogging", targets: ["AppFactoryLogging"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -28,6 +29,18 @@ let package = Package(
             name: "NetworkingTests",
             dependencies: ["Networking"],
             path: "Tests/NetworkingTests"
+        ),
+        .target(
+            name: "AppFactoryLogging",
+            dependencies: [
+                .product(name: "CocoaLumberjackSwift", package: "CocoaLumberjack")
+            ],
+            path: "Sources/Logging"
+        ),
+        .testTarget(
+            name: "AppFactoryLoggingTests",
+            dependencies: ["AppFactoryLogging"],
+            path: "Tests/LoggingTests"
         )
     ]
 )
