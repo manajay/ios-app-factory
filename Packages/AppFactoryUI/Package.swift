@@ -13,7 +13,8 @@ let package = Package(
         .library(name: "Components", targets: ["Components"]),
         .library(name: "ImageLoader", targets: ["ImageLoader"]),
         .library(name: "Router", targets: ["Router"]),
-        .library(name: "LayoutKit", targets: ["LayoutKit"])
+        .library(name: "LayoutKit", targets: ["LayoutKit"]),
+        .library(name: "AnimationKit", targets: ["AnimationKit"])
     ],
     dependencies: [
         .package(url: "https://github.com/onevcat/Kingfisher.git", from: "7.12.0")
@@ -67,6 +68,15 @@ let package = Package(
             name: "LayoutKitTests",
             dependencies: ["LayoutKit"],
             path: "Tests/LayoutKitTests"
+        ),
+        .target(
+            name: "AnimationKit",
+            path: "Sources/AnimationKit"
+        ),
+        .testTarget(
+            name: "AnimationKitTests",
+            dependencies: ["AnimationKit"],
+            path: "Tests/AnimationKitTests"
         )
     ]
 )
