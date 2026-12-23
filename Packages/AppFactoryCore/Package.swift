@@ -12,7 +12,8 @@ let package = Package(
         .library(name: "Networking", targets: ["Networking"]),
         .library(name: "AppFactoryLogging", targets: ["AppFactoryLogging"]),
         .library(name: "Persistence", targets: ["Persistence"]),
-        .library(name: "FileSystem", targets: ["FileSystem"])
+        .library(name: "FileSystem", targets: ["FileSystem"]),
+        .library(name: "Keychain", targets: ["Keychain"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -64,6 +65,15 @@ let package = Package(
             name: "FileSystemTests",
             dependencies: ["FileSystem"],
             path: "Tests/FileSystemTests"
+        ),
+        .target(
+            name: "Keychain",
+            path: "Sources/Keychain"
+        ),
+        .testTarget(
+            name: "KeychainTests",
+            dependencies: ["Keychain"],
+            path: "Tests/KeychainTests"
         )
     ]
 )
