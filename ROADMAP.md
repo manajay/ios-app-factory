@@ -18,7 +18,9 @@ AppFactoryCore
 ├── Analytics         ✅ 数据埋点
 ├── DI                ✅ 依赖注入
 ├── CrashReporter     ✅ 崩溃监控（原生异常处理 + 磁盘持久化）
-└── AppState          ✅ 集中式状态管理（可观察 + 快照）
+├── AppState          ✅ 集中式状态管理（可观察 + 快照）
+├── ResourceLoader    ✅ 资源加载（Bundle/远程/LRU 缓存）
+└── ProgressTracker   ✅ 进度追踪（内存 + 持久化）
 
 AppFactoryUI
 ├── DesignSystem      ✅ 颜色、字体、间距、主题
@@ -113,7 +115,7 @@ public final class AppStateStore {
 
 ---
 
-#### 3. ResourceLoader（资源加载器）
+#### 3. ResourceLoader（资源加载器）✅ 已完成
 
 **来源**: iStudy/Core/ResourceLoader/
 
@@ -133,7 +135,7 @@ AppFactoryCore/ResourceLoader/
 
 ---
 
-#### 4. ProgressTracker（进度追踪）
+#### 4. ProgressTracker（进度追踪）✅ 已完成
 
 **来源**: iStudy/Core/Progress/
 
@@ -305,21 +307,21 @@ AppFactoryCore/AOPKit/
 
 ## 📋 实施路线图
 
-### Phase 5: 核心增强（2 周）
+### Phase 5: 核心增强 ✅ 已完成
 
 **目标**: 补充缺失的基础能力
 
-- [ ] **Week 1**: CrashReporter + AppState
-  - [ ] 实现 CrashReporter 协议
-  - [ ] 集成 Sentry SDK
-  - [ ] 实现 AppStateStore
-  - [ ] 编写单元测试
+- [x] **Week 1**: CrashReporter + AppState
+  - [x] 实现 CrashReporter 协议
+  - [x] 实现 InMemoryCrashReporter + NativeCrashReporter
+  - [x] 实现 AppStateStore
+  - [x] 编写单元测试
 
-- [ ] **Week 2**: ResourceLoader + ProgressTracker
-  - [ ] 实现 ResourceLoader 协议
-  - [ ] 实现 BundleResourceLoader
-  - [ ] 实现 ProgressTracker
-  - [ ] 编写单元测试
+- [x] **Week 2**: ResourceLoader + ProgressTracker
+  - [x] 实现 ResourceLoader 协议
+  - [x] 实现 BundleResourceLoader + RemoteResourceLoader + CachedResourceLoader
+  - [x] 实现 ProgressTracker + PersistentProgressTracker
+  - [x] 编写单元测试
 
 **交付物**:
 - 4 个新模块
