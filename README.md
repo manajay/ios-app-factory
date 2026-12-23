@@ -45,8 +45,11 @@
 - **Components** - 通用 UI 组件（按钮、卡片、Toast、Loading）
 - **ImageLoader** - 图片加载（基于 Kingfisher）
 - **Router** - 路由系统（URL scheme 导航）
+- **LayoutKit** - 布局 DSL（基于 NSLayoutAnchor 的约束封装）
+- **AnimationKit** - 动画库（弹簧动画、关键帧动画、转场动画）
+- **RichTextKit** - 富文本（Markdown 解析、AttributedString 扩展）
 
-✅ **状态**：已完成，21 个单元测试全部通过
+✅ **状态**：已完成，7 个模块全部可用
 
 ### 3. AppFactoryDebug - 调试工具集
 
@@ -386,6 +389,11 @@ AppFactoryDebug → AppFactoryUI → AppFactoryCore
 - [x] Components
 - [x] ImageLoader
 - [x] Router
+
+### Phase 6: UI Enhancement ✅
+- [x] LayoutKit - Layout DSL
+- [x] AnimationKit - Spring/Keyframe/Transition animations
+- [x] RichTextKit - Markdown parsing and rendering
 
 ### Phase 3: Debug Layer ✅
 - [x] DebugPanel
