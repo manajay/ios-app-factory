@@ -10,7 +10,8 @@ let package = Package(
     ],
     products: [
         .library(name: "Networking", targets: ["Networking"]),
-        .library(name: "AppFactoryLogging", targets: ["AppFactoryLogging"])
+        .library(name: "AppFactoryLogging", targets: ["AppFactoryLogging"]),
+        .library(name: "Persistence", targets: ["Persistence"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -41,6 +42,18 @@ let package = Package(
             name: "AppFactoryLoggingTests",
             dependencies: ["AppFactoryLogging"],
             path: "Tests/LoggingTests"
+        ),
+        .target(
+            name: "Persistence",
+            dependencies: [
+                .product(name: "GRDB", package: "GRDB.swift")
+            ],
+            path: "Sources/Persistence"
+        ),
+        .testTarget(
+            name: "PersistenceTests",
+            dependencies: ["Persistence"],
+            path: "Tests/PersistenceTests"
         )
     ]
 )
