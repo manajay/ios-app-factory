@@ -1,0 +1,99 @@
+// swift-tools-version: 5.9
+
+import PackageDescription
+
+let package = Package(
+    name: "AppFactoryCore",
+    platforms: [
+        .iOS(.v15),
+        .macOS(.v12)
+    ],
+    products: [
+        .library(name: "Networking", targets: ["Networking"]),
+        .library(name: "AppFactoryLogging", targets: ["AppFactoryLogging"]),
+        .library(name: "Persistence", targets: ["Persistence"]),
+        .library(name: "FileSystem", targets: ["FileSystem"]),
+        .library(name: "Keychain", targets: ["Keychain"]),
+        .library(name: "Analytics", targets: ["Analytics"]),
+        .library(name: "DI", targets: ["DI"])
+    ],
+    dependencies: [
+        .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
+        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0"),
+        .package(url: "https://github.com/CocoaLumberjack/CocoaLumberjack.git", from: "3.8.0")
+    ],
+    targets: [
+        .target(
+            name: "Networking",
+            dependencies: [
+                .product(name: "Alamofire", package: "Alamofire")
+            ],
+            path: "Sources/Networking"
+        ),
+        .testTarget(
+            name: "NetworkingTests",
+            dependencies: ["Networking"],
+            path: "Tests/NetworkingTests"
+        ),
+        .target(
+            name: "AppFactoryLogging",
+            dependencies: [
+                .product(name: "CocoaLumberjackSwift", package: "CocoaLumberjack")
+            ],
+            path: "Sources/Logging"
+        ),
+        .testTarget(
+            name: "AppFactoryLoggingTests",
+            dependencies: ["AppFactoryLogging"],
+            path: "Tests/LoggingTests"
+        ),
+        .target(
+            name: "Persistence",
+            dependencies: [
+                .product(name: "GRDB", package: "GRDB.swift")
+            ],
+            path: "Sources/Persistence"
+        ),
+        .testTarget(
+            name: "PersistenceTests",
+            dependencies: ["Persistence"],
+            path: "Tests/PersistenceTests"
+        ),
+        .target(
+            name: "FileSystem",
+            path: "Sources/FileSystem"
+        ),
+        .testTarget(
+            name: "FileSystemTests",
+            dependencies: ["FileSystem"],
+            path: "Tests/FileSystemTests"
+        ),
+        .target(
+            name: "Keychain",
+            path: "Sources/Keychain"
+        ),
+        .testTarget(
+            name: "KeychainTests",
+            dependencies: ["Keychain"],
+            path: "Tests/KeychainTests"
+        ),
+        .target(
+            name: "Analytics",
+            path: "Sources/Analytics"
+        ),
+        .testTarget(
+            name: "AnalyticsTests",
+            dependencies: ["Analytics"],
+            path: "Tests/AnalyticsTests"
+        ),
+        .target(
+            name: "DI",
+            path: "Sources/DI"
+        ),
+        .testTarget(
+            name: "DITests",
+            dependencies: ["DI"],
+            path: "Tests/DITests"
+        )
+    ]
+)
