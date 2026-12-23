@@ -18,7 +18,10 @@ let package = Package(
         .library(name: "DI", targets: ["DI"]),
         .library(name: "CrashReporter", targets: ["CrashReporter"]),
         .library(name: "AppState", targets: ["AppState"]),
-        .library(name: "ResourceLoader", targets: ["ResourceLoader"])
+        .library(name: "ResourceLoader", targets: ["ResourceLoader"]),
+        .library(name: "ReactiveKit", targets: ["ReactiveKit"]),
+        .library(name: "MessageBus", targets: ["MessageBus"]),
+        .library(name: "AOPKit", targets: ["AOPKit"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -124,6 +127,34 @@ let package = Package(
             name: "ResourceLoaderTests",
             dependencies: ["ResourceLoader"],
             path: "Tests/ResourceLoaderTests"
+        ),
+        .target(
+            name: "ReactiveKit",
+            path: "Sources/ReactiveKit"
+        ),
+        .testTarget(
+            name: "ReactiveKitTests",
+            dependencies: ["ReactiveKit"],
+            path: "Tests/ReactiveKitTests"
+        ),
+        .target(
+            name: "MessageBus",
+            dependencies: ["ReactiveKit"],
+            path: "Sources/MessageBus"
+        ),
+        .testTarget(
+            name: "MessageBusTests",
+            dependencies: ["MessageBus"],
+            path: "Tests/MessageBusTests"
+        ),
+        .target(
+            name: "AOPKit",
+            path: "Sources/AOPKit"
+        ),
+        .testTarget(
+            name: "AOPKitTests",
+            dependencies: ["AOPKit"],
+            path: "Tests/AOPKitTests"
         )
     ]
 )
