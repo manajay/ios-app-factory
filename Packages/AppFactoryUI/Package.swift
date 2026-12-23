@@ -1,0 +1,62 @@
+// swift-tools-version: 5.9
+
+import PackageDescription
+
+let package = Package(
+    name: "AppFactoryUI",
+    platforms: [
+        .iOS(.v15),
+        .macOS(.v12)
+    ],
+    products: [
+        .library(name: "DesignSystem", targets: ["DesignSystem"]),
+        .library(name: "Components", targets: ["Components"]),
+        .library(name: "ImageLoader", targets: ["ImageLoader"]),
+        .library(name: "Router", targets: ["Router"])
+    ],
+    dependencies: [
+        .package(url: "https://github.com/onevcat/Kingfisher.git", from: "7.12.0")
+    ],
+    targets: [
+        .target(
+            name: "DesignSystem",
+            path: "Sources/DesignSystem"
+        ),
+        .testTarget(
+            name: "DesignSystemTests",
+            dependencies: ["DesignSystem"],
+            path: "Tests/DesignSystemTests"
+        ),
+        .target(
+            name: "Components",
+            dependencies: ["DesignSystem"],
+            path: "Sources/Components"
+        ),
+        .testTarget(
+            name: "ComponentsTests",
+            dependencies: ["Components"],
+            path: "Tests/ComponentsTests"
+        ),
+        .target(
+            name: "ImageLoader",
+            dependencies: [
+                .product(name: "Kingfisher", package: "Kingfisher")
+            ],
+            path: "Sources/ImageLoader"
+        ),
+        .testTarget(
+            name: "ImageLoaderTests",
+            dependencies: ["ImageLoader"],
+            path: "Tests/ImageLoaderTests"
+        ),
+        .target(
+            name: "Router",
+            path: "Sources/Router"
+        ),
+        .testTarget(
+            name: "RouterTests",
+            dependencies: ["Router"],
+            path: "Tests/RouterTests"
+        )
+    ]
+)
