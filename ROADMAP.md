@@ -16,7 +16,9 @@ AppFactoryCore
 ├── FileSystem        ✅ 沙盒文件操作
 ├── Keychain          ✅ 安全存储
 ├── Analytics         ✅ 数据埋点
-└── DI                ✅ 依赖注入
+├── DI                ✅ 依赖注入
+├── CrashReporter     ✅ 崩溃监控（原生异常处理 + 磁盘持久化）
+└── AppState          ✅ 集中式状态管理（可观察 + 快照）
 
 AppFactoryUI
 ├── DesignSystem      ✅ 颜色、字体、间距、主题
@@ -41,7 +43,7 @@ AppFactoryTemplates
 
 ### 🔴 P0 - 高优先级（基础能力缺失）
 
-#### 1. CrashReporter（崩溃监控）
+#### 1. CrashReporter（崩溃监控）✅ 已完成
 
 **来源**: iStudy/Core/CrashMonitor/
 
@@ -77,7 +79,7 @@ public struct CrashReporterConfig {
 
 ---
 
-#### 2. AppStateManager（应用状态管理）
+#### 2. AppStateManager（应用状态管理）✅ 已完成
 
 **来源**: iStudy/Core/State/
 
