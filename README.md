@@ -34,9 +34,8 @@
 - **CrashReporter** - 崩溃监控与上报
 - **AppState** - 集中式应用状态管理
 - **ResourceLoader** - 资源加载（Bundle/远程/缓存）
-- **ProgressTracker** - 进度追踪与持久化
 
-✅ **状态**：已完成，11 个模块全部可用，50+ 个单元测试全部通过
+✅ **状态**：已完成，10 个模块全部可用，50+ 个单元测试全部通过
 
 ### 2. AppFactoryUI - UI 组件库
 
@@ -381,7 +380,6 @@ AppFactoryDebug → AppFactoryUI → AppFactoryCore
 - [x] CrashReporter
 - [x] AppState
 - [x] ResourceLoader
-- [x] ProgressTracker
 
 ### Phase 2: UI Layer ✅
 - [x] DesignSystem

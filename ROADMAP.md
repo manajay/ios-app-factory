@@ -20,7 +20,6 @@ AppFactoryCore
 ├── CrashReporter     ✅ 崩溃监控（原生异常处理 + 磁盘持久化）
 ├── AppState          ✅ 集中式状态管理（可观察 + 快照）
 ├── ResourceLoader    ✅ 资源加载（Bundle/远程/LRU 缓存）
-└── ProgressTracker   ✅ 进度追踪（内存 + 持久化）
 
 AppFactoryUI
 ├── DesignSystem      ✅ 颜色、字体、间距、主题
@@ -317,10 +316,9 @@ AppFactoryCore/AOPKit/
   - [x] 实现 AppStateStore
   - [x] 编写单元测试
 
-- [x] **Week 2**: ResourceLoader + ProgressTracker
+- [x] **Week 2**: ResourceLoader
   - [x] 实现 ResourceLoader 协议
   - [x] 实现 BundleResourceLoader + RemoteResourceLoader + CachedResourceLoader
-  - [x] 实现 ProgressTracker + PersistentProgressTracker
   - [x] 编写单元测试
 
 **交付物**:
