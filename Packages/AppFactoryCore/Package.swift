@@ -17,7 +17,8 @@ let package = Package(
         .library(name: "Analytics", targets: ["Analytics"]),
         .library(name: "DI", targets: ["DI"]),
         .library(name: "CrashReporter", targets: ["CrashReporter"]),
-        .library(name: "AppState", targets: ["AppState"])
+        .library(name: "AppState", targets: ["AppState"]),
+        .library(name: "ResourceLoader", targets: ["ResourceLoader"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -114,6 +115,15 @@ let package = Package(
             name: "AppStateTests",
             dependencies: ["AppState"],
             path: "Tests/AppStateTests"
+        ),
+        .target(
+            name: "ResourceLoader",
+            path: "Sources/ResourceLoader"
+        ),
+        .testTarget(
+            name: "ResourceLoaderTests",
+            dependencies: ["ResourceLoader"],
+            path: "Tests/ResourceLoaderTests"
         )
     ]
 )
