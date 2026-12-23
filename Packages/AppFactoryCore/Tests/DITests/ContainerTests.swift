@@ -26,7 +26,7 @@ final class ContainerTests: XCTestCase {
         }
 
         let first = try container.resolve(Service.self)
-        let second = try container.resolve()
+        let second = try container.resolve(Service.self)
 
         XCTAssertTrue(first === second)
         XCTAssertEqual(counter.count, 1)

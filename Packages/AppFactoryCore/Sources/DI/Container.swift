@@ -97,7 +97,7 @@ public final class Container: @unchecked Sendable {
         guard let service = value as? Service else {
             throw DIError.typeMismatch(
                 expected: expectedName,
-                actual: String(describing: type(of: value))
+                actual: String(describing: Service.self)
             )
         }
 
