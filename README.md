@@ -1,0 +1,378 @@
+# iOS App Factory
+
+一个模块化的 iOS 应用开发框架，提供完整的基础设施、UI 组件、调试工具和项目模板。
+
+## 🏗️ 架构概览
+
+```
+┌─────────────────────────────────────────┐
+│         Application Layer               │  ← 你的应用
+├─────────────────────────────────────────┤
+│         Feature Layer                   │  ← 业务功能模块
+├─────────────────────────────────────────┤
+│      AppFactoryUI (UI Layer)            │  ← UI 组件和设计系统
+│      AppFactoryDebug (Debug Layer)      │  ← 调试和监控工具
+├─────────────────────────────────────────┤
+│      AppFactoryCore (Core Layer)        │  ← 核心基础设施
+├─────────────────────────────────────────┤
+│      AppFactoryTemplates                │  ← 项目模板和脚手架
+└─────────────────────────────────────────┘
+```
+
+## 📦 模块组成
+
+### 1. AppFactoryCore - 核心基础设施
+
+提供应用开发所需的基础能力：
+
+- **Networking** - 网络请求封装
+- **Persistence** - 数据持久化（SQL + UserDefaults）
+- **Logging** - 文件日志系统
+- **Keychain** - 安全存储
+- **Analytics** - 数据埋点
+- **DI** - 依赖注入容器
+
+✅ **状态**：已完成，29 个单元测试全部通过
+
+### 2. AppFactoryUI - UI 组件库
+
+提供可复用的 UI 组件和设计系统：
+
+- **DesignSystem** - 设计系统（颜色、字体、间距、主题）
+- **Components** - 通用 UI 组件（按钮、卡片、Toast、Loading）
+- **ImageLoader** - 图片加载（基于 Kingfisher）
+- **Router** - 路由系统（URL scheme 导航）
+
+✅ **状态**：已完成，21 个单元测试全部通过
+
+### 3. AppFactoryDebug - 调试工具集
+
+提供开发和调试阶段的工具：
+
+- **DebugPanel** - 浮动调试面板
+- **NetworkInspector** - 网络请求监控
+- **PerformanceMonitor** - 性能监控（FPS、内存、CPU）
+
+✅ **状态**：已完成，iOS 模拟器构建通过
+
+### 4. AppFactoryTemplates - 项目模板
+
+提供快速创建新项目的模板和工具：
+
+- **BasicApp** - 单页面应用模板
+- **TabBarApp** - TabBar 应用模板
+- **NavigationApp** - 导航应用模板
+- **create-project.sh** - 项目创建脚本
+
+✅ **状态**：已完成，包含 3 个项目模板
+
+## 🚀 快速开始
+
+### 创建新项目
+
+```bash
+# 进入模板目录
+cd Packages/AppFactoryTemplates/Scripts
+
+# 创建新项目（使用 basic 模板）
+./create-project.sh MyApp basic
+
+# 或使用 tabbar 模板
+./create-project.sh MyTabApp tabbar
+
+# 或使用 navigation 模板
+./create-project.sh MyNavApp navigation
+```
+
+### 项目结构
+
+创建的项目将包含以下结构：
+
+```
+MyApp/
+├── MyApp/
+│   ├── AppDelegate.swift
+│   ├── ViewController.swift
+│   ├── Info.plist
+│   └── Assets.xcassets/
+├── MyApp.xcodeproj/
+└── Package.swift
+```
+
+### 构建项目
+
+```bash
+# 进入项目目录
+cd MyApp
+
+# 使用 xcodegen 生成 Xcode 项目（首次）
+xcodegen
+
+# 构建项目
+xcodebuild -workspace MyApp.xcworkspace \
+           -scheme MyApp \
+           -destination 'platform=iOS Simulator,name=iPhone 15' \
+           build
+
+# 或在 Xcode 中打开
+open MyApp.xcworkspace
+```
+
+## 📋 使用指南
+
+### AppFactoryCore 使用示例
+
+#### 网络请求
+
+```swift
+import Networking
+
+let client = APIClient(baseURL: URL(string: "https://api.example.com")!)
+let request = APIRequest(path: "/users", method: .get)
+
+do {
+    let response: [User] = try await client.send(request)
+    print("Users: \(response)")
+} catch {
+    print("Error: \(error)")
+}
+```
+
+#### 数据持久化
+
+```swift
+import Persistence
+
+// 保存数据
+try await PersistentStorage.shared.set("value", forKey: "key")
+
+// 读取数据
+let value: String? = try await PersistentStorage.shared.get(forKey: "key")
+```
+
+#### 依赖注入
+
+```swift
+import DI
+
+// 注册依赖
+DIContainer.shared.register(NetworkClient.self) {
+    APIClient(baseURL: URL(string: "https://api.example.com")!)
+}
+
+// 解析依赖
+let client: NetworkClient = DIContainer.shared.resolve(NetworkClient.self)
+```
+
+### AppFactoryUI 使用示例
+
+#### 设计系统
+
+```swift
+import DesignSystem
+
+// 使用颜色
+view.backgroundColor = DS.Color.primary
+
+// 使用字体
+label.font = DS.Font.title
+
+// 使用间距
+stackView.spacing = DS.Spacing.md
+```
+
+#### UI 组件
+
+```swift
+import Components
+
+// 按钮
+let button = DSButton(title: "Click Me", style: .primary)
+button.addAction { print("Tapped!") }
+
+// Toast
+DSToast.show("Success!", in: view, duration: 2.0)
+
+// Loading
+let loading = DSLoadingView()
+loading.startAnimating()
+```
+
+#### 图片加载
+
+```swift
+import ImageLoader
+
+let imageView = UIImageView()
+imageView.loadImage(
+    url: URL(string: "https://example.com/image.jpg")!,
+    placeholder: UIImage(named: "placeholder"),
+    completion: { result in
+        // 加载完成
+    }
+)
+```
+
+#### 路由
+
+```swift
+import Router
+
+// 注册路由
+Router.shared.register("/user/:id") { parameters in
+    let id = parameters["id"]
+    return UserViewController(userID: id)
+}
+
+// 导航
+Router.shared.navigate(to: "/user/123")
+```
+
+### AppFactoryDebug 使用示例
+
+#### 启用调试面板
+
+```swift
+import DebugPanel
+
+// 在 DEBUG 模式下启用
+#if DEBUG
+DebugPanel.shared.show()
+#endif
+```
+
+#### 网络监控
+
+```swift
+import NetworkInspector
+
+// 启用监控
+NetworkInspector.shared.enable()
+
+// 查看请求
+let requests = NetworkInspector.shared.requests
+```
+
+#### 性能监控
+
+```swift
+import PerformanceMonitor
+
+// 启用 FPS 监控
+PerformanceMonitor.shared.startFPSMonitor()
+
+// 启用内存监控
+PerformanceMonitor.shared.startMemoryMonitor()
+```
+
+## 🧪 测试
+
+### 运行所有测试
+
+```bash
+# AppFactoryCore 测试
+cd Packages/AppFactoryCore
+swift test
+
+# AppFactoryUI 测试
+cd Packages/AppFactoryUI
+xcodebuild test -scheme AppFactoryUI-Package \
+                -destination 'platform=iOS Simulator,name=iPhone 15'
+```
+
+### 测试覆盖
+
+- **AppFactoryCore**: 29 个测试 ✅
+- **AppFactoryUI**: 21 个测试 ✅
+
+## 📐 架构设计
+
+### 分层架构
+
+- **Core Layer** - 提供基础能力，不依赖 UI
+- **UI Layer** - 提供 UI 组件，依赖 Core
+- **Debug Layer** - 提供调试工具，依赖 Core 和 UI
+- **Templates** - 提供项目模板，集成所有层
+
+### 模块化设计
+
+- 每个模块都是独立的 Swift Package
+- 模块之间通过 SPM 依赖管理
+- 支持独立开发、测试和发布
+
+### 依赖关系
+
+```
+AppFactoryTemplates
+    ↓
+AppFactoryDebug → AppFactoryUI → AppFactoryCore
+```
+
+## 🔧 系统要求
+
+- **iOS**: 15.0+
+- **Swift**: 5.9+
+- **Xcode**: 15.0+
+- **macOS**: 12.0+（用于开发）
+
+## 📝 开发计划
+
+### Phase 1: Core Layer ✅
+- [x] Networking
+- [x] Persistence
+- [x] Logging
+- [x] Keychain
+- [x] Analytics
+- [x] DI
+
+### Phase 2: UI Layer ✅
+- [x] DesignSystem
+- [x] Components
+- [x] ImageLoader
+- [x] Router
+
+### Phase 3: Debug Layer ✅
+- [x] DebugPanel
+- [x] NetworkInspector
+- [x] PerformanceMonitor
+
+### Phase 4: Templates ✅
+- [x] BasicApp Template
+- [x] TabBarApp Template
+- [x] NavigationApp Template
+- [x] Project Creation Script
+
+## 🎯 下一步计划
+
+### 短期目标
+- [ ] 添加 Feature Layer 示例模块
+- [ ] 创建完整的示例应用
+- [ ] 添加更多 UI 组件
+- [ ] 完善文档和教程
+
+### 长期目标
+- [ ] 支持 SwiftUI
+- [ ] 添加代码生成工具
+- [ ] 创建组件库文档站点
+- [ ] 支持多平台（macOS, tvOS, watchOS）
+
+## 🤝 贡献
+
+欢迎贡献代码！请遵循以下原则：
+
+1. 保持模块化设计
+2. 编写单元测试
+3. 更新相关文档
+4. 遵循 Swift 编码规范
+
+## 📄 许可证
+
+MIT License
+
+## 📧 联系方式
+
+如有问题或建议，欢迎提 Issue 或 PR。
+
+---
+
+**iOS App Factory** - 构建高质量 iOS 应用的完整工具链
