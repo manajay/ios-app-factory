@@ -34,8 +34,11 @@
 - **CrashReporter** - 崩溃监控与上报
 - **AppState** - 集中式应用状态管理
 - **ResourceLoader** - 资源加载（Bundle/远程/缓存）
+- **ReactiveKit** - 响应式编程（Observable/Signal/Disposable）
+- **MessageBus** - 消息总线（类型安全的发布/订阅）
+- **AOPKit** - 面向切面编程（方法交换/切面拦截）
 
-✅ **状态**：已完成，10 个模块全部可用，50+ 个单元测试全部通过
+✅ **状态**：已完成，13 个模块全部可用，70+ 个单元测试全部通过
 
 ### 2. AppFactoryUI - UI 组件库
 
@@ -338,7 +341,7 @@ xcodebuild test -scheme AppFactoryUI-Package \
 
 ### 测试覆盖
 
-- **AppFactoryCore**: 29 个测试 ✅
+- **AppFactoryCore**: 48 个测试 ✅
 - **AppFactoryUI**: 21 个测试 ✅
 
 ## 📐 架构设计
@@ -394,6 +397,11 @@ AppFactoryDebug → AppFactoryUI → AppFactoryCore
 - [x] LayoutKit - Layout DSL
 - [x] AnimationKit - Spring/Keyframe/Transition animations
 - [x] RichTextKit - Markdown parsing and rendering
+
+### Phase 7: Advanced Features ✅
+- [x] ReactiveKit - Observable/Signal/Disposable reactive primitives
+- [x] MessageBus - Actor-based type-safe pub/sub message bus
+- [x] AOPKit - Method swizzling and aspect-oriented programming
 
 ### Phase 3: Debug Layer ✅
 - [x] DebugPanel
