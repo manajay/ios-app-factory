@@ -13,7 +13,8 @@ let package = Package(
         .library(name: "PlaybackProgress", targets: ["PlaybackProgress"]),
         .library(name: "SmartBackendFactory", targets: ["SmartBackendFactory"]),
         .library(name: "VideoCache", targets: ["VideoCache"]),
-        .library(name: "PlaybackSync", targets: ["PlaybackSync"])
+        .library(name: "PlaybackSync", targets: ["PlaybackSync"]),
+        .library(name: "ColorManagement", targets: ["ColorManagement"])
     ],
     dependencies: [
         .package(path: "../AppFactoryCore")
@@ -24,7 +25,8 @@ let package = Package(
             name: "VideoPlayer",
             dependencies: [
                 "VideoPlayerBackend",
-                "PlaybackProgress"
+                "PlaybackProgress",
+                "ColorManagement"
             ],
             path: "Sources/VideoPlayer"
         ),
@@ -34,7 +36,7 @@ let package = Package(
             path: "Tests/AppFactoryMediaTests"
         ),
 
-        // MARK: - VideoPlayerBackend (protocol + AVPlayer impl)
+        // MARK: - VideoPlayerBackend (protocol + AVPlayer + ijkplayer impl)
         .target(
             name: "VideoPlayerBackend",
             dependencies: ["PlaybackProgress", "VideoCache", "PlaybackSync"],
@@ -96,6 +98,18 @@ let package = Package(
             name: "PlaybackSyncTests",
             dependencies: ["PlaybackSync"],
             path: "Tests/PlaybackSyncTests"
+        ),
+
+        // MARK: - ColorManagement (HDR detection + tonemapping)
+        .target(
+            name: "ColorManagement",
+            dependencies: [],
+            path: "Sources/Color"
+        ),
+        .testTarget(
+            name: "ColorManagementTests",
+            dependencies: ["ColorManagement"],
+            path: "Tests/ColorManagementTests"
         )
     ]
 )
