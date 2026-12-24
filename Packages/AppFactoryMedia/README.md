@@ -14,7 +14,10 @@ AppFactoryMedia/
 │   │   └── DefaultVideoPlayerController.swift  # 默认控制器实现
 │   ├── Backend/              # 后端实现
 │   │   ├── VideoPlayerBackend.swift       # 后端协议
-│   │   └── AVPlayerBackend.swift          # AVPlayer 实现
+│   │   ├── AVPlayerBackend.swift          # AVPlayer 实现
+│   │   └── IJKPlayerBackend.swift         # ijkplayer 实现（条件编译）
+│   ├── Frameworks/           # XCFramework（需手动集成）
+│   │   └── IJKMediaFramework.xcframework  # ijkplayer 二进制
 │   ├── Progress/             # 进度存储
 │   │   ├── PlaybackProgressStore.swift    # 进度持久化
 │   │   └── PlaybackState.swift            # 状态模型
@@ -97,12 +100,30 @@ print(saved?.currentTime)  // 42.5
 
 ## 环境感知
 
-`SmartBackendFactory` 根据运行环境自动选择后端：
+`SmartBackendFactory` 根据运行环境和格式自动选择后端：
 
-- **模拟器**: 返回 `AVPlayerBackend`（零编译问题）
-- **真机**: 返回 `AVPlayerBackend`（Phase 1）
+| 环境 | 格式 | 后端 |
+|------|------|------|
+| 模拟器 | 任意 | AVPlayerBackend |
+| 真机 | 标准 (MP4/HLS) | AVPlayerBackend |
+| 真机 | 特殊 (MKV/FLV/RTMP) | IJKPlayerBackend |
 
-Phase 3 将扩展为真机使用 `IJKPlayerBackend`。
+### ijkplayer 集成状态
+
+`IJKPlayerBackend` 已实现真实 ijkplayer 调用（条件编译），但需要手动集成 XCFramework：
+
+1. 从 [leo8103lee/ijkplayer](https://github.com/leo8103lee/ijkplayer) 编译 XCFramework
+2. 放入 `Frameworks/IJKMediaFramework.xcframework`
+3. 取消注释 `Package.swift` 中的 binaryTarget
+
+详见 [ijkplayer 集成指南](../../docs/ijkplayer-integration.md)。
+
+当前状态：
+- ✅ 真实实现代码就绪（`#if canImport(IJKMediaFramework)`）
+- ✅ VideoToolbox 硬解配置
+- ✅ KVO 状态监听
+- ✅ Mock 实现用于测试
+- ❌ XCFramework 待编译（仓库无预编译版本）
 
 ## 测试
 
@@ -126,6 +147,6 @@ swift test
 ## 路线图
 
 - **Phase 1** (当前): 基础播放 MVP ✅
-- **Phase 2**: 边缓存边播放、跨页面进度共享
-- **Phase 3**: HDR 色彩管理、ijkplayer 后端
+- **Phase 2**: 边缓存边播放、跨页面进度共享 ✅
+- **Phase 3**: HDR 色彩管理 ✅、ijkplayer 后端（代码就绪，待 XCFramework）
 - **Phase 4**: 字幕、多音轨、画中画

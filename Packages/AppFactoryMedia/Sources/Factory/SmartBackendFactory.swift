@@ -119,7 +119,8 @@ public final class SmartBackendFactory: VideoPlayerBackendFactory {
                 // ijkplayer not available on simulator, fall back to AVPlayer
                 return AVPlayerBackend()
             case .device:
-                return IJKPlayerBackend()
+                // Use real ijkplayer when IJKMediaFramework is available
+                return IJKPlayerBackend(useRealPlayer: IJKPlayerBackend.isFrameworkAvailable)
             }
 
         case .auto:
@@ -138,7 +139,7 @@ public final class SmartBackendFactory: VideoPlayerBackendFactory {
         case .device:
             // Device: check if format needs FFmpeg
             if IJKPlayerBackend.needsFFmpeg(for: url) {
-                return IJKPlayerBackend()
+                return IJKPlayerBackend(useRealPlayer: IJKPlayerBackend.isFrameworkAvailable)
             } else {
                 return AVPlayerBackend()
             }

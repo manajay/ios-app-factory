@@ -20,8 +20,28 @@ final class IJKPlayerBackendTests: XCTestCase {
 
     func testDefaultInitialization() {
         let backend = IJKPlayerBackend()
-        XCTAssertFalse(backend.isRealImplementation) // Mock by default
+        // Without IJKMediaFramework, isRealImplementation is always false
+        XCTAssertFalse(backend.isRealImplementation)
         XCTAssertEqual(backend.state.phase, .idle)
+    }
+
+    func testIsFrameworkAvailable() {
+        // On macOS test runner, IJKMediaFramework is not available
+        #if canImport(IJKMediaFramework)
+        XCTAssertTrue(IJKPlayerBackend.isFrameworkAvailable)
+        #else
+        XCTAssertFalse(IJKPlayerBackend.isFrameworkAvailable)
+        #endif
+    }
+
+    func testInitializationWithRealPlayerFlag() {
+        // When framework is not available, isRealImplementation is always false
+        let backend = IJKPlayerBackend(useRealPlayer: true)
+        #if canImport(IJKMediaFramework)
+        XCTAssertTrue(backend.isRealImplementation)
+        #else
+        XCTAssertFalse(backend.isRealImplementation)
+        #endif
     }
 
     func testInitializationWithProgressStore() {
