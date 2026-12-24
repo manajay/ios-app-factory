@@ -10,20 +10,21 @@ import Metal
 /// compress HDR luminance values into the SDR range while preserving
 /// highlight details and maintaining perceptual brightness.
 ///
-/// ## Implementation Notes
+/// ## Implementation
 ///
-/// This implementation provides a CPU-based tonemapping algorithm suitable
-/// for development and testing. For production use with high-resolution
-/// content, a Metal shader implementation is recommended for better
-/// performance.
+/// Automatically selects the best available backend:
+/// - **Metal GPU** (preferred): 10-100x faster than CPU for 4K content.
+///   Uses BT.2390 tone mapping with Rec.2020 → Rec.709 gamut mapping.
+/// - **CPU fallback**: Used when Metal is unavailable (simulator, older devices).
+///   Implements simplified Reinhard operator.
 ///
 /// ## Tonemapping Algorithm
 ///
-/// Uses a modified Reinhard tonemapping operator with BT.2390-inspired
-/// knee point calculation:
+/// Metal path uses the full BT.2390 parametric curve with PQ EOTF decoding.
+/// CPU path uses a modified Reinhard operator:
 ///
 /// ```
-/// output = input / (input + knee_point)
+/// output = input / (input + knee_point * (1 - input))
 /// ```
 ///
 /// Where `knee_point` is derived from the content's maximum luminance
@@ -86,15 +87,25 @@ public final class TonemappingProcessor: @unchecked Sendable {
     /// The current configuration.
     public private(set) var configuration: Configuration
 
-    #if canImport(Metal)
-    /// Optional Metal device for GPU-accelerated processing.
-    private let device: MTLDevice?
+    /// Whether Metal GPU processing is available and active.
+    public var isMetalAvailable: Bool {
+        #if canImport(Metal)
+        return metalProcessor != nil
+        #else
+        return false
+        #endif
+    }
 
-    /// Metal command queue for GPU operations.
-    private let commandQueue: MTLCommandQueue?
+    #if canImport(Metal)
+    /// Metal GPU processor (preferred backend).
+    private let metalProcessor: MetalTonemappingProcessor?
     #endif
 
     /// Creates a tonemapping processor with the specified configuration.
+    ///
+    /// Automatically detects Metal availability and uses GPU acceleration
+    /// when possible. Falls back to CPU processing on simulator or when
+    /// Metal initialization fails.
     ///
     /// - Parameters:
     ///   - configuration: Tonemapping parameters. Defaults to HDR10→SDR.
@@ -107,11 +118,14 @@ public final class TonemappingProcessor: @unchecked Sendable {
 
         #if canImport(Metal)
         if useMetal {
-            self.device = MTLCreateSystemDefaultDevice()
-            self.commandQueue = device?.makeCommandQueue()
+            do {
+                self.metalProcessor = try MetalTonemappingProcessor(configuration: configuration)
+            } catch {
+                // Metal initialization failed; will fall back to CPU
+                self.metalProcessor = nil
+            }
         } else {
-            self.device = nil
-            self.commandQueue = nil
+            self.metalProcessor = nil
         }
         #else
         _ = useMetal
@@ -123,12 +137,16 @@ public final class TonemappingProcessor: @unchecked Sendable {
     /// - Parameter configuration: New configuration to apply.
     public func updateConfiguration(_ configuration: Configuration) {
         self.configuration = configuration
+        #if canImport(Metal)
+        metalProcessor?.updateConfiguration(configuration)
+        #endif
     }
 
     /// Process a single frame and apply tonemapping.
     ///
     /// Converts an HDR frame to SDR by compressing luminance values
-    /// while preserving color information.
+    /// while preserving color information. Automatically selects the
+    /// best available backend (Metal GPU or CPU).
     ///
     /// - Parameters:
     ///   - pixelBuffer: The input frame in HDR color space.
@@ -161,10 +179,14 @@ public final class TonemappingProcessor: @unchecked Sendable {
             }
         }
 
-        // Apply tonemapping
+        // Apply tonemapping using best available backend
         #if canImport(Metal)
-        if device != nil, commandQueue != nil {
-            return try processWithMetal(pixelBuffer)
+        if let metal = metalProcessor {
+            return try metal.process(
+                frame: pixelBuffer,
+                from: sourceColorSpace,
+                to: targetCapability
+            )
         }
         #endif
 
@@ -186,7 +208,7 @@ public final class TonemappingProcessor: @unchecked Sendable {
         return try frames.map { try process(frame: $0, from: sourceColorSpace, to: targetCapability) }
     }
 
-    // MARK: - CPU Processing
+    // MARK: - CPU Processing (Fallback)
 
     private func processWithCPU(_ inputBuffer: CVPixelBuffer) throws -> CVPixelBuffer {
         let width = CVPixelBufferGetWidth(inputBuffer)
@@ -307,23 +329,6 @@ public final class TonemappingProcessor: @unchecked Sendable {
 
         return scaled / denominator
     }
-
-    // MARK: - Metal Processing (Stub)
-
-    #if canImport(Metal)
-    private func processWithMetal(_ inputBuffer: CVPixelBuffer) throws -> CVPixelBuffer {
-        // Metal shader implementation would go here.
-        // For now, fall back to CPU processing.
-        //
-        // Production implementation would:
-        // 1. Create MTLTexture from CVPixelBuffer
-        // 2. Execute tonemapping shader
-        // 3. Write result to output CVPixelBuffer
-        //
-        // This provides ~10-100x speedup for 4K content.
-        return try processWithCPU(inputBuffer)
-    }
-    #endif
 }
 
 /// Errors that can occur during tonemapping processing.
