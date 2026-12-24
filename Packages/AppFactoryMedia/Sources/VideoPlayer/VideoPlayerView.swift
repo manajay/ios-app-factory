@@ -2,6 +2,7 @@
 import AVFoundation
 import UIKit
 import PlaybackProgress
+import VideoPlayerBackend
 
 /// A `UIView` that renders video from a `VideoPlayerBackend`.
 ///

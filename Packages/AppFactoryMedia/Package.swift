@@ -21,10 +21,11 @@ let package = Package(
     ],
     targets: [
         // MARK: - IJKMediaFramework (ijkplayer XCFramework)
-        .binaryTarget(
-            name: "IJKMediaFramework",
-            path: "Frameworks/IJKMediaFramework.xcframework"
-        ),
+        // Temporarily disabled for simulator testing
+        // .binaryTarget(
+        //     name: "IJKMediaFramework",
+        //     path: "Frameworks/IJKMediaFramework.xcframework"
+        // ),
         
         // MARK: - VideoPlayer (UI layer)
         .target(
@@ -45,7 +46,7 @@ let package = Package(
         // MARK: - VideoPlayerBackend (protocol + AVPlayer + ijkplayer impl)
         .target(
             name: "VideoPlayerBackend",
-            dependencies: ["PlaybackProgress", "VideoCache", "PlaybackSync", "IJKMediaFramework"],
+            dependencies: ["PlaybackProgress", "VideoCache", "PlaybackSync"],
             path: "Sources/Backend"
         ),
 
