@@ -22,11 +22,12 @@ AppFactoryCore
 ├── ResourceLoader    ✅ 资源加载（Bundle/远程/LRU 缓存）
 ├── ReactiveKit       ✅ 响应式（Observable/Signal/Disposable）
 ├── MessageBus        ✅ 消息总线（Actor-based pub/sub）
-└── AOPKit            ✅ 面向切面编程（Method Swizzling/Aspect）
+├── AOPKit            ✅ 面向切面编程（Method Swizzling/Aspect）
+└── LaunchKit         ✅ 启动任务框架（优先级调度/依赖解析）
 
 AppFactoryUI
 ├── DesignSystem      ✅ 颜色、字体、间距、主题
-├── Components        ✅ Button、Card、Toast、Loading
+├── Components        ✅ Button、Card、Toast、Loading、Dialog、ActionSheet
 ├── ImageLoader       ✅ Kingfisher 封装
 ├── Router            ✅ URL 路由系统
 ├── LayoutKit         ✅ 布局 DSL
@@ -285,10 +286,11 @@ AppFactoryCore/AOPKit/
 │  ├─ ReactiveKit     ✅ 响应式框架                          │
 │  ├─ MessageBus      ✅ 消息总线                            │
 │  └─ AOPKit          ✅ AOP 面向切面编程                    │
+│  └─ LaunchKit       ✅ 启动任务框架                        │
 │                                                             │
 │  UI 层 (Presentation)                                       │
 │  ├─ DesignSystem    ✅ 设计系统/主题                        │
-│  ├─ Components      ✅ 基础组件                             │
+│  ├─ Components      ✅ 基础组件/弹窗组件                    │
 │  ├─ ImageLoader     ✅ 图片加载                             │
 │  ├─ Router          ✅ 路由系统                             │
 │  ├─ LayoutKit       ✅ 布局 DSL                            │
@@ -383,6 +385,32 @@ AppFactoryCore/AOPKit/
 - 3 个新模块
 - 19 个单元测试
 - 完整文档
+
+---
+
+### Phase 8: Dialog Components & Launch Framework ✅ 已完成
+
+**目标**: 添加弹窗组件和启动任务框架
+
+- [x] **Week 1**: DSDialog + DSActionSheet
+  - [x] 实现 DSDialog 弹窗视图
+  - [x] 实现 DSActionSheet 底部操作面板
+  - [x] 编写单元测试
+
+- [x] **Week 2**: LaunchKit
+  - [x] 设计 LaunchTask 协议和 LaunchPriority
+  - [x] 实现 LaunchTaskManager（拓扑排序 + 依赖解析）
+  - [x] 实现 AppBootstrap 链式 API
+  - [x] 编写单元测试（7 个测试全部通过）
+
+- [x] **Week 3**: 架构文档
+  - [x] 创建 ARCHITECTURE.md
+
+**交付物**:
+- 1 个新模块（LaunchKit）
+- 2 个新 UI 组件（DSDialog、DSActionSheet）
+- 11 个单元测试
+- 架构文档
 
 ---
 

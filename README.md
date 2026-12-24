@@ -37,15 +37,16 @@
 - **ReactiveKit** - 响应式编程（Observable/Signal/Disposable）
 - **MessageBus** - 消息总线（类型安全的发布/订阅）
 - **AOPKit** - 面向切面编程（方法交换/切面拦截）
+- **LaunchKit** - 启动任务框架（优先级调度/依赖解析）
 
-✅ **状态**：已完成，13 个模块全部可用，70+ 个单元测试全部通过
+✅ **状态**：已完成，14 个模块全部可用，77+ 个单元测试全部通过
 
 ### 2. AppFactoryUI - UI 组件库
 
 提供可复用的 UI 组件和设计系统：
 
 - **DesignSystem** - 设计系统（颜色、字体、间距、主题）
-- **Components** - 通用 UI 组件（按钮、卡片、Toast、Loading）
+- **Components** - 通用 UI 组件（按钮、卡片、Toast、Loading、Dialog、ActionSheet）
 - **ImageLoader** - 图片加载（基于 Kingfisher）
 - **Router** - 路由系统（URL scheme 导航）
 - **LayoutKit** - 布局 DSL（基于 NSLayoutAnchor 的约束封装）
@@ -175,6 +176,30 @@ let client: NetworkClient = DIContainer.shared.resolve(NetworkClient.self)
 
 ### AppFactoryCore 高级模块
 
+#### 启动任务框架
+
+```swift
+import LaunchKit
+
+// 定义启动任务
+final class AnalyticsTask: LaunchTask {
+    let id = "analytics"
+    let priority: LaunchPriority = .high
+
+    func execute() async {
+        // Initialize analytics SDK
+    }
+}
+
+// 使用 AppBootstrap 链式注册并启动
+Task {
+    await AppBootstrap()
+        .add(AnalyticsTask())
+        .add(NetworkSetupTask())
+        .launch()
+}
+```
+
 #### 崩溃监控
 
 ```swift
@@ -255,6 +280,30 @@ DSToast.show("Success!", in: view, duration: 2.0)
 // Loading
 let loading = DSLoadingView()
 loading.startAnimating()
+
+// Dialog
+let dialog = DSDialog(
+    title: "Confirm",
+    message: "Are you sure?",
+    actions: [
+        DSDialog.Action(title: "Cancel", style: .cancel),
+        DSDialog.Action(title: "Delete", style: .destructive) {
+            print("Deleted!")
+        }
+    ]
+)
+dialog.show(in: view)
+
+// ActionSheet
+let sheet = DSActionSheet(
+    title: "Options",
+    items: [
+        DSActionSheet.Item(title: "Share", icon: "square.and.arrow.up"),
+        DSActionSheet.Item(title: "Delete", icon: "trash", style: .destructive),
+        DSActionSheet.Item(title: "Cancel", style: .cancel)
+    ]
+)
+sheet.show(in: view)
 ```
 
 #### 图片加载
@@ -341,10 +390,12 @@ xcodebuild test -scheme AppFactoryUI-Package \
 
 ### 测试覆盖
 
-- **AppFactoryCore**: 48 个测试 ✅
-- **AppFactoryUI**: 21 个测试 ✅
+- **AppFactoryCore**: 55 个测试 ✅
+- **AppFactoryUI**: 25 个测试 ✅
 
 ## 📐 架构设计
+
+详细架构设计请参考 [ARCHITECTURE.md](./ARCHITECTURE.md)。
 
 ### 分层架构
 
@@ -402,6 +453,12 @@ AppFactoryDebug → AppFactoryUI → AppFactoryCore
 - [x] ReactiveKit - Observable/Signal/Disposable reactive primitives
 - [x] MessageBus - Actor-based type-safe pub/sub message bus
 - [x] AOPKit - Method swizzling and aspect-oriented programming
+
+### Phase 8: Dialog Components & Launch Framework ✅
+- [x] DSDialog - Configurable alert dialog with actions
+- [x] DSActionSheet - Bottom action sheet with icons
+- [x] LaunchKit - Launch task framework with priority scheduling and dependency resolution
+- [x] ARCHITECTURE.md - Module assembly guide
 
 ### Phase 3: Debug Layer ✅
 - [x] DebugPanel
