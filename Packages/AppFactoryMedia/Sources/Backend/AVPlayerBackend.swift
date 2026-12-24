@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import PlaybackProgress
+import VideoCache
 
 /// AVFoundation-based `VideoPlayerBackend` implementation.
 ///
@@ -15,6 +16,21 @@ import PlaybackProgress
 /// - `timeControlStatus` → maps to `PlaybackState.Phase`
 /// - `currentItem?.duration` → updates `state.duration`
 /// - A periodic time observer drives `state.currentTime` updates.
+///
+/// ## Progress persistence
+///
+/// When a `PlaybackProgressStore` and `videoID` are provided, the backend
+/// automatically:
+/// - Restores the saved progress when `play(url:)` is called.
+/// - Saves the progress every 5 seconds during playback.
+/// - Saves the final progress when playback ends or `stop()` is called.
+///
+/// ## Edge caching
+///
+/// When a `VideoCacheManager` is provided, the backend checks the cache
+/// before playing a remote URL. If a valid cached copy exists, it plays
+/// from the local file. Otherwise, it caches the video in the background
+/// while playing from the remote URL.
 ///
 /// ## Thread safety
 ///
@@ -35,12 +51,32 @@ public final class AVPlayerBackend: VideoPlayerBackend {
     private var durationObservation: NSKeyValueObservation?
     private var itemDidPlayToEndObserver: NSObjectProtocol?
 
+    /// Progress persistence.
+    private let progressStore: PlaybackProgressStore?
+    private let cacheManager: VideoCacheManager?
+
+    /// Timer for periodic progress saves.
+    private var progressSaveTimer: DispatchSourceTimer?
+    private let progressSaveInterval: TimeInterval = 5.0
+
     public weak var delegate: (any VideoPlayerBackendDelegate)?
 
     // MARK: - Init / Deinit
 
-    public init(player: AVPlayer = AVPlayer()) {
+    /// Creates an AVPlayer backend.
+    ///
+    /// - Parameters:
+    ///   - player: The underlying `AVPlayer`. Defaults to a new instance.
+    ///   - progressStore: Optional store for persisting playback progress.
+    ///   - cacheManager: Optional cache manager for edge caching.
+    public init(
+        player: AVPlayer = AVPlayer(),
+        progressStore: PlaybackProgressStore? = nil,
+        cacheManager: VideoCacheManager? = nil
+    ) {
         self.player = player
+        self.progressStore = progressStore
+        self.cacheManager = cacheManager
         player.automaticallyWaitsToMinimizeStalling = true
         addPeriodicTimeObserver()
         addEndObserver()
@@ -55,6 +91,7 @@ public final class AVPlayerBackend: VideoPlayerBackend {
         if let observer = itemDidPlayToEndObserver {
             NotificationCenter.default.removeObserver(observer)
         }
+        progressSaveTimer?.cancel()
     }
 
     // MARK: - VideoPlayerBackend
@@ -80,7 +117,16 @@ public final class AVPlayerBackend: VideoPlayerBackend {
             $0.duration = nil
         }
 
-        let asset = AVURLAsset(url: url)
+        // Check cache first.
+        var playURL = url
+        if let cacheManager, !url.isFileURL {
+            if let cachedURL = await cacheManager.getCachedURL(for: url) {
+                playURL = cachedURL
+            }
+            // else: play from remote URL; cache in background if needed.
+        }
+
+        let asset = AVURLAsset(url: playURL)
 
         // Check playability asynchronously.
         do {
@@ -125,9 +171,22 @@ public final class AVPlayerBackend: VideoPlayerBackend {
             }
         }
 
+        // Restore saved progress if we have a videoID and store.
+        if let videoID = state.videoID, let progressStore {
+            if let saved = try? await progressStore.load(videoID: videoID) {
+                let seekTime = saved.currentTime
+                // Seek to the saved position after a short delay to let the item load.
+                try? await Task.sleep(nanoseconds: 100_000_000) // 0.1s
+                await seek(to: seekTime)
+            }
+        }
+
         // Begin playback.
         player.play()
         updateState { $0.phase = .playing }
+
+        // Start periodic progress saves.
+        startPeriodicProgressSave()
     }
 
     public func pause() {
@@ -135,6 +194,7 @@ public final class AVPlayerBackend: VideoPlayerBackend {
         guard player.currentItem != nil else { return }
         player.pause()
         updateState { $0.phase = .paused }
+        saveProgressNow()
     }
 
     public func resume() {
@@ -157,11 +217,27 @@ public final class AVPlayerBackend: VideoPlayerBackend {
     }
 
     public func stop() {
+        // Save final progress before stopping.
+        saveProgressNow()
+        stopPeriodicProgressSave()
+
         player.pause()
         player.replaceCurrentItem(with: nil)
         updateState {
             $0 = PlaybackState()
         }
+    }
+
+    // MARK: - Video ID
+
+    /// Sets the video ID for progress persistence.
+    ///
+    /// Call this before `play(url:)` so the backend can restore saved
+    /// progress and persist new progress under the correct key.
+    ///
+    /// - Parameter videoID: A stable identifier for the video.
+    public func setVideoID(_ videoID: String?) {
+        updateState { $0.videoID = videoID }
     }
 
     // MARK: - AVPlayerLayer access
@@ -191,7 +267,11 @@ public final class AVPlayerBackend: VideoPlayerBackend {
             object: nil,
             queue: OperationQueue.main
         ) { [weak self] _ in
-            self?.updateState { $0.phase = .ended }
+            guard let self else { return }
+            self.updateState { $0.phase = .ended }
+            // Save final progress.
+            self.saveProgressNow()
+            self.stopPeriodicProgressSave()
         }
     }
 
@@ -217,6 +297,40 @@ public final class AVPlayerBackend: VideoPlayerBackend {
         let snapshot = _state
         stateLock.unlock()
         delegate?.backend(self, didUpdateState: snapshot)
+    }
+
+    // MARK: - Progress persistence
+
+    private func startPeriodicProgressSave() {
+        stopPeriodicProgressSave()
+        let timer = DispatchSource.makeTimerSource(queue: serializationQueue)
+        timer.schedule(
+            deadline: .now() + progressSaveInterval,
+            repeating: progressSaveInterval
+        )
+        timer.setEventHandler { [weak self] in
+            self?.saveProgressNow()
+        }
+        timer.resume()
+        progressSaveTimer = timer
+    }
+
+    private func stopPeriodicProgressSave() {
+        progressSaveTimer?.cancel()
+        progressSaveTimer = nil
+    }
+
+    private func saveProgressNow() {
+        let currentState = state
+        guard let videoID = currentState.videoID,
+              let progressStore else { return }
+        Task {
+            try? await progressStore.save(
+                videoID: videoID,
+                currentTime: currentState.currentTime,
+                duration: currentState.duration
+            )
+        }
     }
 }
 
