@@ -11,7 +11,9 @@ let package = Package(
         .library(name: "VideoPlayer", targets: ["VideoPlayer"]),
         .library(name: "VideoPlayerBackend", targets: ["VideoPlayerBackend"]),
         .library(name: "PlaybackProgress", targets: ["PlaybackProgress"]),
-        .library(name: "SmartBackendFactory", targets: ["SmartBackendFactory"])
+        .library(name: "SmartBackendFactory", targets: ["SmartBackendFactory"]),
+        .library(name: "VideoCache", targets: ["VideoCache"]),
+        .library(name: "PlaybackSync", targets: ["PlaybackSync"])
     ],
     dependencies: [
         .package(path: "../AppFactoryCore")
@@ -35,15 +37,16 @@ let package = Package(
         // MARK: - VideoPlayerBackend (protocol + AVPlayer impl)
         .target(
             name: "VideoPlayerBackend",
-            dependencies: ["PlaybackProgress"],
+            dependencies: ["PlaybackProgress", "VideoCache", "PlaybackSync"],
             path: "Sources/Backend"
         ),
 
-        // MARK: - PlaybackProgress (state + persistence)
+        // MARK: - PlaybackProgress (state + persistence + MessageBus broadcast)
         .target(
             name: "PlaybackProgress",
             dependencies: [
-                .product(name: "Persistence", package: "AppFactoryCore")
+                .product(name: "Persistence", package: "AppFactoryCore"),
+                .product(name: "MessageBus", package: "AppFactoryCore")
             ],
             path: "Sources/Progress"
         ),
@@ -63,6 +66,36 @@ let package = Package(
             name: "SmartBackendFactoryTests",
             dependencies: ["SmartBackendFactory", "VideoPlayerBackend"],
             path: "Tests/SmartBackendFactoryTests"
+        ),
+
+        // MARK: - VideoCache (edge caching + LRU eviction)
+        .target(
+            name: "VideoCache",
+            dependencies: [
+                .product(name: "FileSystem", package: "AppFactoryCore")
+            ],
+            path: "Sources/Cache"
+        ),
+        .testTarget(
+            name: "VideoCacheTests",
+            dependencies: ["VideoCache"],
+            path: "Tests/VideoCacheTests"
+        ),
+
+        // MARK: - PlaybackSync (cross-page progress sharing)
+        .target(
+            name: "PlaybackSync",
+            dependencies: [
+                "PlaybackProgress",
+                .product(name: "MessageBus", package: "AppFactoryCore"),
+                .product(name: "ReactiveKit", package: "AppFactoryCore")
+            ],
+            path: "Sources/Sync"
+        ),
+        .testTarget(
+            name: "PlaybackSyncTests",
+            dependencies: ["PlaybackSync"],
+            path: "Tests/PlaybackSyncTests"
         )
     ]
 )

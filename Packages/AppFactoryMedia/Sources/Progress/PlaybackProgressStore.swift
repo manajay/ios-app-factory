@@ -1,5 +1,6 @@
 import Foundation
 import Persistence
+import MessageBus
 
 /// Persists and retrieves playback progress for videos.
 ///
@@ -25,6 +26,13 @@ import Persistence
 ///
 /// Recently accessed entries are kept in a dictionary so repeated reads
 /// (e.g. the UI polling the current position) do not hit the database.
+///
+/// ## Cross-page broadcasting
+///
+/// When a progress entry is saved, a `PlaybackProgressChanged` message
+/// is published to the `MessageBus`. Other pages can subscribe to this
+/// message and update their UI in real time. The broadcast is optional
+/// and can be disabled by passing `messageBus: nil` to the initializer.
 public actor PlaybackProgressStore {
     // MARK: - Types
 
@@ -51,13 +59,22 @@ public actor PlaybackProgressStore {
     // MARK: - Properties
 
     private let database: any Database
+    private let messageBus: MessageBus?
     private var cache: [String: SavedProgress] = [:]
     private var isSchemaReady = false
 
     // MARK: - Init
 
-    public init(database: any Database) {
+    /// Creates a progress store backed by the given database.
+    ///
+    /// - Parameters:
+    ///   - database: The database to persist progress to.
+    ///   - messageBus: An optional `MessageBus` to broadcast progress
+    ///     changes to. When `nil`, no broadcasting occurs. Defaults to
+    ///     `MessageBus.shared`.
+    public init(database: any Database, messageBus: MessageBus? = MessageBus.shared) {
         self.database = database
+        self.messageBus = messageBus
     }
 
     // MARK: - Public API
@@ -68,6 +85,9 @@ public actor PlaybackProgressStore {
     /// holds a value for `videoID` the cache is updated immediately and
     /// the database write happens asynchronously. This keeps the hot path
     /// (called ~4× per second from the periodic time observer) cheap.
+    ///
+    /// After saving, a `PlaybackProgressChanged` message is published to
+    /// the `MessageBus` (if one was provided at init time).
     ///
     /// - Parameters:
     ///   - videoID: Stable identifier for the video.
@@ -104,6 +124,16 @@ public actor PlaybackProgressStore {
                 .integer(Int64(entry.updatedAt.timeIntervalSince1970))
             ]
         )
+
+        // Broadcast to other pages.
+        if let messageBus {
+            await messageBus.publish(PlaybackProgressChanged(
+                videoID: videoID,
+                currentTime: currentTime,
+                duration: duration,
+                timestamp: entry.updatedAt
+            ))
+        }
     }
 
     /// Load the saved progress for `videoID`, or `nil` if none exists.
@@ -190,4 +220,38 @@ public actor PlaybackProgressStore {
 public enum PlaybackProgressError: Error, Sendable {
     /// A row returned by the database did not match the expected schema.
     case corruptRow
+}
+
+// MARK: - MessageBus event
+
+/// Broadcast when a video's playback progress changes.
+///
+/// Other pages can subscribe to this message on the `MessageBus` to
+/// keep their UI in sync with the currently playing video. For example,
+/// a list page showing "Continue watching" thumbnails can update the
+/// progress bar in real time.
+public struct PlaybackProgressChanged: Message, Equatable, Sendable {
+    /// The video whose progress changed.
+    public let videoID: String
+
+    /// The new playback position in seconds.
+    public let currentTime: TimeInterval
+
+    /// The total duration in seconds, or `nil` if unknown.
+    public let duration: TimeInterval?
+
+    /// When the change occurred.
+    public let timestamp: Date
+
+    public init(
+        videoID: String,
+        currentTime: TimeInterval,
+        duration: TimeInterval?,
+        timestamp: Date
+    ) {
+        self.videoID = videoID
+        self.currentTime = currentTime
+        self.duration = duration
+        self.timestamp = timestamp
+    }
 }
