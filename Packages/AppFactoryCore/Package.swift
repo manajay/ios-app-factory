@@ -21,7 +21,8 @@ let package = Package(
         .library(name: "ResourceLoader", targets: ["ResourceLoader"]),
         .library(name: "ReactiveKit", targets: ["ReactiveKit"]),
         .library(name: "MessageBus", targets: ["MessageBus"]),
-        .library(name: "AOPKit", targets: ["AOPKit"])
+        .library(name: "AOPKit", targets: ["AOPKit"]),
+        .library(name: "LaunchKit", targets: ["LaunchKit"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -155,6 +156,15 @@ let package = Package(
             name: "AOPKitTests",
             dependencies: ["AOPKit"],
             path: "Tests/AOPKitTests"
+        ),
+        .target(
+            name: "LaunchKit",
+            path: "Sources/LaunchKit"
+        ),
+        .testTarget(
+            name: "LaunchKitTests",
+            dependencies: ["LaunchKit"],
+            path: "Tests/LaunchKitTests"
         )
     ]
 )
