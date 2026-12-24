@@ -16,24 +16,42 @@ ijkplayer 是 Bilibili 开源的基于 FFmpeg 的跨平台视频播放器。本�
 
 ## 当前状态
 
-⚠️ **重要**: leo8103lee/ijkplayer 仓库 **没有发布预编译的 XCFramework**。Releases 页面为空。
+✅ **已完成**：
+- XCFramework 编译成功（FFmpeg 7.1.2，arm64 真机版本）
+- IJKPlayerBackend 真实实现代码已编写（条件编译）
+- SmartBackendFactory 已更新，自动选择真实实现
+- VideoToolbox 硬解配置已实现
+- KVO 状态监听已实现
 
-XCFramework 需要从源码编译，或等待官方发布。
+⚠️ **注意**：XCFramework 文件较大（103MB 未压缩，41MB 压缩后），无法直接提交到 GitHub。
 
-### 已完成
+### 获取 XCFramework
 
-- ✅ `IJKPlayerBackend` 真实实现代码已编写（条件编译）
-- ✅ `SmartBackendFactory` 已更新，自动选择真实实现
-- ✅ VideoToolbox 硬解配置已实现
-- ✅ KVO 状态监听已实现
-- ✅ Mock 实现保留用于测试
+**方式 1：从本地编译目录复制**
+```bash
+# 如果已在本地编译
+cp -r /tmp/ijkplayer-build/ios/build/xcframeworks/IJKMediaFramework.xcframework \
+      Packages/AppFactoryMedia/Frameworks/
+```
 
-### 待完成
+**方式 2：下载预编译版本**
+- 压缩版本（41MB）：`IJKMediaFramework.xcframework.zip`
+- 位置：`/tmp/ijkplayer-build/ios/build/xcframeworks/`
 
-- ❌ 编译 XCFramework（需要数小时）
-- ❌ 将 XCFramework 放入 `Frameworks/` 目录
-- ❌ 取消注释 `Package.swift` 中的 binaryTarget
-- ❌ 真机测试
+**方式 3：自行编译**
+参考下方"从源码编译 XCFramework"章节。
+
+### 集成步骤
+
+1. 将 `IJKMediaFramework.xcframework` 放入 `Packages/AppFactoryMedia/Frameworks/`
+2. 编辑 `Package.swift`，取消注释 binaryTarget：
+```swift
+.binaryTarget(
+    name: "IJKMediaFramework",
+    path: "Frameworks/IJKMediaFramework.xcframework"
+),
+```
+3. 使用 Xcode 编译（swift build 不支持 iOS-only XCFramework）
 
 ## 从源码编译 XCFramework
 
