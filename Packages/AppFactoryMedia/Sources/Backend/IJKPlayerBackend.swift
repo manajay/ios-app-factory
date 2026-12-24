@@ -1,10 +1,18 @@
 import Foundation
 import PlaybackProgress
 
+#if canImport(IJKMediaFramework)
+import IJKMediaFramework
+#endif
+
+#if canImport(UIKit)
+import UIKit
+#endif
+
 /// ijkplayer-based `VideoPlayerBackend` implementation.
 ///
-/// `IJKPlayerBackend` wraps the Bilibili ijkplayer library to provide
-/// extended format support beyond what AVPlayer offers natively.
+/// `IJKPlayerBackend` wraps the Bilibili ijkplayer library (via FFmpeg 7.1.2)
+/// to provide extended format support beyond what AVPlayer offers natively.
 ///
 /// ## Supported Formats
 ///
@@ -15,34 +23,18 @@ import PlaybackProgress
 ///
 /// ## Integration Requirements
 ///
-/// To use the real ijkplayer backend, you need to:
+/// The ijkplayer XCFramework must be built from source and placed at:
+/// `Frameworks/IJKMediaFramework.xcframework`
 ///
-/// 1. Add the ijkplayer XCFramework to your project:
-///    ```
-///    // Package.swift or Xcode project
-///    .binaryTarget(
-///        name: "IJKMediaFramework",
-///        url: "https://github.com/leo8103lee/ijkplayer/releases/download/v0.1.0/IJKMediaFramework.xcframework.zip",
-///        checksum: "..."
-///    )
-///    ```
+/// Then uncomment the binaryTarget in Package.swift.
 ///
-/// 2. Import the framework:
-///    ```swift
-///    import IJKMediaFramework
-///    ```
+/// Source: https://github.com/leo8103lee/ijkplayer (FFmpeg 7.1.2)
 ///
-/// 3. Replace the mock implementation with actual IJKMediaFramework calls.
+/// ## VideoToolbox Hardware Decoding
 ///
-/// ## Simulator Compatibility
-///
-/// The ijkplayer XCFramework from leo8103lee/ijkplayer includes:
-/// - `ios-arm64` slice for physical devices
-/// - `ios-arm64_x86_64-simulator` slice for simulators
-///
-/// However, for development convenience, `SmartBackendFactory` automatically
-/// uses `AVPlayerBackend` on the simulator. This mock implementation serves
-/// as a placeholder and testing aid.
+/// Hardware decoding is enabled by default via VideoToolbox. This provides
+/// significant power savings and thermal benefits, especially for 4K content.
+/// Disable via `setHardwareDecoding(false)` if you encounter compatibility issues.
 ///
 /// ## Thread Safety
 ///
@@ -66,15 +58,42 @@ public final class IJKPlayerBackend: VideoPlayerBackend {
 
     public weak var delegate: (any VideoPlayerBackendDelegate)?
 
-    // MARK: - ijkplayer Properties (Mock)
+    // MARK: - ijkplayer Properties
 
-    /// Whether this is using the real ijkplayer or mock implementation.
-    /// In production with IJKMediaFramework integrated, this would be `true`.
+    /// Whether the real IJKMediaFramework is available at compile time.
+    public static let isFrameworkAvailable: Bool = {
+        #if canImport(IJKMediaFramework)
+        return true
+        #else
+        return false
+        #endif
+    }()
+
+    /// Whether this instance is using the real ijkplayer or mock implementation.
     public let isRealImplementation: Bool
 
-    /// The underlying ijkplayer instance (mock: nil).
-    /// When integrated, this would be `IJKMediaPlayback` protocol instance.
+    #if canImport(IJKMediaFramework)
+    /// The underlying ijkplayer movie controller.
+    private var player: IJKFFMoviePlayerController?
+
+    /// KVO observations for player state.
+    private var loadStateObservation: NSKeyValueObservation?
+    private var playbackStateObservation: NSKeyValueObservation?
+    private var durationObservation: NSKeyValueObservation?
+    private var currentPlaybackTimeObservation: NSKeyValueObservation?
+
+    /// ijkplayer options configured before player creation.
+    private var playerOptions: IJKFFOptions?
+    #else
+    /// Mock player reference (always nil without framework).
     private var player: AnyObject?
+    #endif
+
+    /// Whether VideoToolbox hardware decoding is enabled.
+    private var hardwareDecodingEnabled: Bool = true
+
+    /// Current playback URL for reconnection scenarios.
+    private var currentURL: URL?
 
     // MARK: - Init / Deinit
 
@@ -82,32 +101,24 @@ public final class IJKPlayerBackend: VideoPlayerBackend {
     ///
     /// - Parameters:
     ///   - progressStore: Optional store for persisting playback progress.
-    ///   - useRealPlayer: Whether to attempt using the real ijkplayer.
-    ///     Defaults to `false` (mock implementation) since the XCFramework
-    ///     may not be integrated.
+    ///   - useRealPlayer: Whether to use the real ijkplayer (requires IJKMediaFramework).
+    ///     When `false`, uses a mock implementation for testing.
+    ///     Defaults to `true` when IJKMediaFramework is available.
     public init(
         progressStore: PlaybackProgressStore? = nil,
-        useRealPlayer: Bool = false
+        useRealPlayer: Bool = true
     ) {
         self.progressStore = progressStore
 
         #if canImport(IJKMediaFramework)
-        if useRealPlayer {
-            self.isRealImplementation = true
-            // Initialize real ijkplayer
-            // self.player = IJKFFMoviePlayerController(...)
-        } else {
-            self.isRealImplementation = false
-        }
+        self.isRealImplementation = useRealPlayer
         #else
         self.isRealImplementation = false
-        _ = useRealPlayer // Suppress unused parameter warning
         #endif
     }
 
     deinit {
-        progressSaveTimer?.cancel()
-        player = nil
+        stop()
     }
 
     // MARK: - VideoPlayerBackend
@@ -130,6 +141,9 @@ public final class IJKPlayerBackend: VideoPlayerBackend {
             throw error
         }
 
+        // Stop any existing playback
+        stopInternal()
+
         updateState {
             $0.phase = .buffering
             $0.error = nil
@@ -137,19 +151,25 @@ public final class IJKPlayerBackend: VideoPlayerBackend {
             $0.duration = nil
         }
 
+        currentURL = url
+
+        #if canImport(IJKMediaFramework)
         if isRealImplementation {
-            try await playWithRealPlayer(url: url)
+            try setupRealPlayer(url: url)
         } else {
             try await playWithMockPlayer(url: url)
         }
+        #else
+        try await playWithMockPlayer(url: url)
+        #endif
     }
 
     public func pause() {
         guard state.phase == .playing else { return }
 
-        if isRealImplementation {
-            // player?.pause()
-        }
+        #if canImport(IJKMediaFramework)
+        player?.pause()
+        #endif
 
         updateState { $0.phase = .paused }
         saveProgressNow()
@@ -158,17 +178,20 @@ public final class IJKPlayerBackend: VideoPlayerBackend {
     public func resume() {
         guard state.phase == .paused else { return }
 
-        if isRealImplementation {
-            // player?.play()
-        }
+        #if canImport(IJKMediaFramework)
+        player?.play()
+        #endif
 
         updateState { $0.phase = .playing }
     }
 
     public func seek(to time: TimeInterval) async {
-        if isRealImplementation {
-            // player?.seek(to: CMTime(seconds: time, preferredTimescale: 600))
+        #if canImport(IJKMediaFramework)
+        if let player = player {
+            let target = CMTime(seconds: time, preferredTimescale: 600)
+            player.setCurrentPlaybackTime(target)
         }
+        #endif
 
         updateState { $0.currentTime = time }
     }
@@ -176,12 +199,8 @@ public final class IJKPlayerBackend: VideoPlayerBackend {
     public func stop() {
         saveProgressNow()
         stopPeriodicProgressSave()
-
-        if isRealImplementation {
-            // player?.stop()
-        }
-
-        player = nil
+        stopInternal()
+        currentURL = nil
         updateState { $0 = PlaybackState() }
     }
 
@@ -201,49 +220,155 @@ public final class IJKPlayerBackend: VideoPlayerBackend {
     ///
     /// - Parameter enabled: Whether to use hardware decoding.
     public func setHardwareDecoding(_ enabled: Bool) {
-        if isRealImplementation {
-            // (player as? IJKMediaPlayback)?.shouldShowHudView = enabled
-            // Configure VideoToolbox via ijkplayer options
-        }
+        hardwareDecodingEnabled = enabled
+        #if canImport(IJKMediaFramework)
+        playerOptions?.setValue(enabled ? "1" : "0", forKey: "videotoolbox")
+        #endif
     }
 
     /// Set the maximum buffer size in bytes.
     ///
     /// - Parameter bytes: Maximum buffer size. Defaults to 15MB.
     public func setMaxBufferSize(_ bytes: Int) {
-        if isRealImplementation {
-            // Configure via ijkplayer options
-        }
+        #if canImport(IJKMediaFramework)
+        playerOptions?.setValue(String(bytes), forKey: "max_buffer_size")
+        #endif
     }
 
     /// Set the number of decoder threads for software decoding.
     ///
     /// - Parameter threads: Number of threads. Defaults to 2.
     public func setDecoderThreads(_ threads: Int) {
-        if isRealImplementation {
-            // Configure via ijkplayer options
-        }
+        #if canImport(IJKMediaFramework)
+        playerOptions?.setValue(String(threads), forKey: "framedrop")
+        #endif
     }
 
-    // MARK: - Private Helpers
+    /// Get the player's view for embedding in UIKit.
+    #if canImport(UIKit)
+    public var playerView: UIView? {
+        #if canImport(IJKMediaFramework)
+        return player?.view
+        #else
+        return nil
+        #endif
+    }
+    #endif
 
-    private func playWithRealPlayer(url: URL) async throws {
-        // Real implementation would:
-        // 1. Create IJKFFOptions
-        // 2. Initialize IJKFFMoviePlayerController
-        // 3. Set up delegates for state changes
-        // 4. Start playback
+    // MARK: - Real ijkplayer Setup
 
-        // For now, simulate successful playback
-        try await Task.sleep(nanoseconds: 100_000_000) // 0.1s delay
+    #if canImport(IJKMediaFramework)
+    private func setupRealPlayer(url: URL) throws {
+        // Create options with VideoToolbox enabled
+        let options = IJKFFOptions.byDefault()
+        options?.setValue(hardwareDecodingEnabled ? "1" : "0", forKey: "videotoolbox")
 
-        updateState {
-            $0.phase = .playing
-            $0.duration = 0 // Unknown until metadata loads
+        // Configure buffer settings
+        options?.setValue("15728640", forKey: "max_buffer_size") // 15MB
+        options?.setValue("0", forKey: "infbuf") // Don't use infinite buffer
+
+        // Enable framedrop for smooth playback
+        options?.setValue("5", forKey: "framedrop")
+
+        self.playerOptions = options
+
+        // Create the movie player controller
+        guard let moviePlayer = IJKFFMoviePlayerController(
+            contentURLString: url.absoluteString,
+            with: options
+        ) else {
+            let error = PlaybackError(
+                code: .invalidURL,
+                message: "Failed to create IJKFFMoviePlayerController for URL: \(url)"
+            )
+            updateState { $0.phase = .failed; $0.error = error }
+            throw error
         }
+
+        self.player = moviePlayer
+
+        // Set up KVO observations
+        setupKVOObservations(for: moviePlayer)
+
+        // Prepare and start playback
+        moviePlayer.prepareToPlay()
+        moviePlayer.play()
 
         startPeriodicProgressSave()
     }
+
+    private func setupKVOObservations(for player: IJKFFMoviePlayerController) {
+        // Observe load state
+        loadStateObservation = player.observe(
+            \.loadState,
+             options: [.new]
+        ) { [weak self] player, change in
+            guard let self = self else { return }
+            let loadState = player.loadState
+
+            if loadState.contains(.prepared) {
+                self.updateState { state in
+                    if state.phase == .buffering {
+                        state.phase = .playing
+                    }
+                }
+            }
+
+            if loadState.contains(.playable) {
+                self.updateState { state in
+                    if state.phase == .buffering {
+                        state.phase = .playing
+                    }
+                }
+            }
+        }
+
+        // Observe playback state
+        playbackStateObservation = player.observe(
+            \.playbackState,
+             options: [.new]
+        ) { [weak self] player, _ in
+            guard let self = self else { return }
+
+            switch player.playbackState {
+            case .playing:
+                self.updateState { $0.phase = .playing }
+            case .paused:
+                self.updateState { $0.phase = .paused }
+            case .stopped:
+                self.updateState { $0.phase = .ended }
+            default:
+                break
+            }
+        }
+
+        // Observe duration
+        durationObservation = player.observe(
+            \.duration,
+             options: [.new]
+        ) { [weak self] player, _ in
+            guard let self = self else { return }
+            let duration = player.duration
+            if duration > 0 {
+                self.updateState { $0.duration = TimeInterval(duration) }
+            }
+        }
+
+        // Observe current playback time
+        currentPlaybackTimeObservation = player.observe(
+            \.currentPlaybackTime,
+             options: [.new]
+        ) { [weak self] player, _ in
+            guard let self = self else { return }
+            let time = player.currentPlaybackTime
+            if time > 0 {
+                self.updateState { $0.currentTime = TimeInterval(time) }
+            }
+        }
+    }
+    #endif
+
+    // MARK: - Mock Player
 
     private func playWithMockPlayer(url: URL) async throws {
         // Mock implementation: simulate playback behavior
@@ -290,6 +415,27 @@ public final class IJKPlayerBackend: VideoPlayerBackend {
                 }
             }
         }
+    }
+
+    // MARK: - Internal Helpers
+
+    private func stopInternal() {
+        #if canImport(IJKMediaFramework)
+        loadStateObservation?.invalidate()
+        loadStateObservation = nil
+        playbackStateObservation?.invalidate()
+        playbackStateObservation = nil
+        durationObservation?.invalidate()
+        durationObservation = nil
+        currentPlaybackTimeObservation?.invalidate()
+        currentPlaybackTimeObservation = nil
+
+        player?.shutdown()
+        player = nil
+        playerOptions = nil
+        #else
+        player = nil
+        #endif
     }
 
     private func updateState(_ mutate: (inout PlaybackState) -> Void) {
