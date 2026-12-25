@@ -15,7 +15,8 @@ let package = Package(
         .library(name: "VideoCache", targets: ["VideoCache"]),
         .library(name: "PlaybackSync", targets: ["PlaybackSync"]),
         .library(name: "ColorManagement", targets: ["ColorManagement"]),
-        .library(name: "VideoRecorder", targets: ["VideoRecorder"])
+        .library(name: "VideoRecorder", targets: ["VideoRecorder"]),
+        .library(name: "VideoPreloader", targets: ["VideoPreloader"])
     ],
     dependencies: [
         .package(path: "../Core")
@@ -130,6 +131,18 @@ let package = Package(
             name: "VideoRecorderTests",
             dependencies: ["VideoRecorder"],
             path: "Tests/VideoRecorderTests"
+        ),
+
+        // MARK: - VideoPreloader (preload strategy + cache coordination)
+        .target(
+            name: "VideoPreloader",
+            dependencies: [],
+            path: "Sources/VideoPreloader"
+        ),
+        .testTarget(
+            name: "VideoPreloaderTests",
+            dependencies: ["VideoPreloader"],
+            path: "Tests/VideoPreloaderTests"
         )
     ]
 )
