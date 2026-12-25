@@ -1,0 +1,321 @@
+# Telegram iOS 可吸纳设计 — 落地路线图
+
+> **用途**: 跨会话的交付文档。每个改进项标注了出处（Telegram 源码位置）、优先级、预估工作量。
+> 任何会话都可以从本文档领取任务独立执行，不依赖会话上下文。
+>
+> **原则**: UIKit 为基准，不使用 SwiftUI。借鉴 Telegram 的自建栈思路。
+
+---
+
+## 一、架构级改进 (影响全局设计)
+
+### A1. ReactiveKit 强化 — 自建响应式基础设施
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/SSignalKit/SwiftSignalKit/` (3,267 LOC, 28 文件)
+**当前状态**: `Packages/Core/Sources/ReactiveKit/` (Observable 153 行, Disposable 62 行 — 功能简单)
+**预估**: 5-7 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| Disposable 体系 | DisposableSet, MetaDisposable, StrictDisposable (调试泄漏) | `SSignalKit/Swift/Disposable.swift` |
+| Promise/Future | 一次性异步值，支持 cancel | `SSignalKit/Swift/Promise.swift` |
+| Signal 操作符 | map, filter, flatMap, combineLatest, zip, throttle, debounce | `SSignalKit/Swift/Signal.swift` (1,200 行) |
+| 线程调度 | deliverOn(queue), startOn(queue) | `SSignalKit/Swift/Signal.swift` |
+| async 桥接 | Signal → async/await 双向转换 | `SSignalKit/Swift/Signal+Async.swift` |
+| 调试工具 | StrictDisposable — 检测未释放的订阅 | `SSignalKit/Swift/StrictDisposable.swift` |
+
+**验收标准**:
+- [ ] DisposableSet 可正确管理多个 Disposable 的生命周期
+- [ ] Signal 操作符链式调用正确
+- [ ] Signal 可桥接到 async/await
+- [ ] 单元测试覆盖所有操作符
+
+---
+
+### A2. Postbox 式响应式视图层 — 数据库变更驱动 UI
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/Postbox/` (62,696 LOC) — 特别是 `Postbox.swift` (6,297 行) 和 `Views.swift` (736 行)
+**当前状态**: `Packages/Core/Sources/Persistence/` (GRDB 封装 — 仅 CRUD，无响应式)
+**预估**: 7-10 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| ViewKey 枚举 | 定义可观察的数据形状 (聊天列表、消息列表、未读数...) | `Postbox/Views.swift` — 30+ 种 PostboxViewKey |
+| ViewTracker | 订阅 ViewKey 变化，计算 delta，推送增量更新 | `Postbox/ViewTracker.swift` (669 行) |
+| 事务系统 | 批量写入 + 原子提交 + 变更通知 | `Postbox.swift` 中的 `transaction {}` |
+| 增量同步 | Hole 管理 — 追踪数据空洞，按需填充 | `TelegramCore/SyncCore/` |
+| 内容寻址存储 | 媒体文件 MD5 寻址 + 引用计数，自动去重 | `Postbox/StorageBox.swift` (1,218 行) |
+
+**验收标准**:
+- [ ] 数据库写入后，订阅的 UI 自动刷新
+- [ ] 支持增量更新（只刷新变化的行）
+- [ ] 事务支持批量操作
+- [ ] 性能：1000 条消息的聊天列表滚动 60fps
+
+---
+
+### A3. Environment\<T\> 类型安全注入 — 替代 stringly-typed 环境值
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/ComponentFlow/Source/Base/Environment.swift` (219 行)
+**当前状态**: `Packages/Core/Sources/DI/AppContext.swift` (运行时容器 — 类型安全但缺少编译时约束)
+**预估**: 3-4 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| Environment 容器 | 基于元组类型的编译时环境 | `ComponentFlow/Environment.swift` — 元组索引 |
+| @dynamicMemberLookup | key-path 访问环境值 | `Environment.swift` line 45-80 |
+| 环境传播 | 环境值沿视图树向下传递 | `ComponentFlow/Component.swift` update 参数 |
+| withUpdated | 不可变修改模式 — 返回新环境 | `Environment.swift` 中的 immutable copy |
+
+**核心代码模式** (借鉴):
+```swift
+// Telegram 的 Environment 用元组类型作为类型级集合
+public class Environment<T> {
+    subscript<T1>(_ type: T1.Type) -> EnvironmentValue<T1>
+        where T == (T1,) { ... }
+    subscript<T1, T2>(_ type: T1.Type) -> EnvironmentValue<T1>
+        where T == (T1, T2) { ... }
+}
+
+// 使用: environment[Theme.self].value → 编译时类型安全
+```
+
+**验收标准**:
+- [ ] Environment 支持编译时类型安全访问
+- [ ] 环境值可沿视图树传播
+- [ ] withUpdated 返回新实例（不可变）
+- [ ] 与现有 DI Container 集成
+
+---
+
+### A4. 主题系统 — 嵌套主题 + 运行时换肤
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/TelegramPresentationData/` (4,265 LOC)
+**当前状态**: `Packages/UI/Sources/DesignSystem/` (DS.Color/Font/Spacing — 静态，无运行时切换)
+**预估**: 5-7 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| PresentationTheme | 嵌套主题描述符 (30+ 子结构) | `TelegramPresentationData/PresentationTheme.swift` (1,677 行) |
+| ThemeManager | 运行时切换 + 通知观察者 | `DesignSystem/ThemeManager.swift` (已有，需增强) |
+| withUpdated | 不可变修改 — 基于现有主题创建变体 | `PresentationTheme.swift` 中的 `withUpdated` |
+| 每聊天自定义主题 | ChatTheme 覆盖全局主题 | `submodules/ChatTheme/` |
+| 暗色模式 | 系统暗色 + 自定义暗色 | `PresentationTheme.swift` 中的 dark variant |
+
+**验收标准**:
+- [ ] 运行时切换主题后所有 UI 自动更新
+- [ ] 支持暗色/亮色/自定义主题
+- [ ] 主题定义是编译时安全的（不是字典/字符串）
+- [ ] withUpdated 可创建主题变体
+
+---
+
+### A5. 通用状态机 — 异步任务状态管理
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/Postbox/Message.swift` — `MessageFlags` OptionSet
+**当前状态**: 无统一状态管理
+**预估**: 2-3 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| 通用 TaskState | OptionSet: idle → pending → running → completed/failed | `MessageFlags` 的 Unsent/Sending/Failed 模式 |
+| 状态机引擎 | 合法状态转换验证 | `PendingMessageManager` 的状态流转 |
+| 重试策略 | 指数退避 + 最大重试次数 | `Network/RetryInterceptor.swift` (我们已有) |
+| 进度追踪 | 上传/下载进度 + 取消 | `MultipartUpload.swift` 的进度回调 |
+
+**验收标准**:
+- [ ] TaskState 支持合法转换验证（非法转换抛异常）
+- [ ] 支持取消和重试
+- [ ] Observable 驱动 UI 更新
+- [ ] 单元测试覆盖所有状态转换
+
+---
+
+## 二、组件级改进 (影响特定模块)
+
+### B1. 虚拟化列表 — 长列表高性能渲染
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/Display/ListView.swift` (5,643 行)
+**当前状态**: 依赖 UIKit UICollectionView / UITableView 原生实现
+**预估**: 7-10 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| approximateHeight | 估算行高用于快速滚动定位 | `ListView.swift` 中的高度估算逻辑 |
+| 邻居感知 | 行知道相邻行的类型，优化间距/圆角 | `ListViewItem` 的 `neighborDescriptor` |
+| 弹簧物理 | 滚动到顶/底的弹性动画 | `ListView.swift` 中的 spring animation |
+| 差量更新 | 只更新变化的行，不全量 reload | `ListView.swift` 的 diff 算法 |
+
+**适用场景**: 聊天列表、消息列表、Feed 流 — 超过 1000 项的长列表
+
+---
+
+### B2. 媒体分片上传/下载管线
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/TelegramCore/Network/` — `FetchV2.swift` (1,483 行), `MultipartFetch.swift` (1,168 行), `MultipartUpload.swift` (563 行)
+**当前状态**: `Packages/Media/Sources/VideoCache/` (基础 LRU 缓存，无分片)
+**预估**: 5-7 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| 优先级队列 | 3 级优先级，高优先级不被低优先级阻塞 | `FetchV2.swift` 的 priority 参数 |
+| 分片下载 | 范围对齐到 part 边界，并行获取 | `MultipartFetch.swift` |
+| 分片上传 | 大文件分片 + AES 加密 (Secret Chat) | `MultipartUpload.swift` |
+| 断点续传 | 记录已完成分片，恢复时跳过 | `FetchV2.swift` 的 range tracking |
+| 内容寻址缓存 | MD5 寻址 + 引用计数去重 | `Postbox/StorageBox.swift` |
+
+---
+
+### B3. 多账号架构
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/TelegramCore/Account.swift` — `AccountManagerImpl` (968 行)
+**当前状态**: 单账号
+**预估**: 3-5 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| AccountManager | 管理多个账号记录 (排序、登出状态) | `AccountManagerImpl.swift` |
+| 每账号独立上下文 | 每个 Account 独立的 Postbox/Network/StateManager | `AccountContextImpl.swift` (1,415 行) |
+| 账号切换 | 保留所有账号状态，切换不需重新登录 | `AccountManager` 的 swap 逻辑 |
+
+---
+
+### B4. Extension 共享数据层
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/WidgetItems/` (464 行) — `WidgetDataPeer` Codable 模型
+**当前状态**: 无 Extension 支持
+**预估**: 2-3 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| App Group 共享 | 主 App 和 Extension 共享数据容器 | WidgetItems 的 App Group 配置 |
+| Codable 共享模型 | 定义主 App ↔ Widget 的数据契约 | `WidgetDataPeer` (Codable) |
+| WidgetKit 集成 | 桌面小组件数据刷新 | Widget Extension 的 TimelineProvider |
+
+---
+
+### B5. 异步渲染管线
+
+**状态**: ⏳ 待实施
+**出处**: `submodules/AsyncDisplayKit/` — `ASDisplayNode+AsyncDisplay.mm` (443 行)
+**当前状态**: UIKit 默认同步渲染
+**预估**: 5-7 天
+
+**要做的**:
+
+| 子项 | 说明 | Telegram 对应 |
+|------|------|---------------|
+| 后台线程布局 | 文本测量、图片解码、绘制在后台线程 | `ASDisplayNode+AsyncDisplay.mm` |
+| 离屏光栅化 | 复杂视图预渲染为位图 | `ASDisplayNode` 的 `shouldRasterizeDescendants` |
+| 取消机制 | 视图滚出屏幕时取消渲染任务 | `ASDisplayNode` 的 cancel 逻辑 |
+
+**适用场景**: 聊天消息气泡（含头像+文本+媒体+反应）、复杂 Cell
+
+---
+
+## 三、工程级改进 (影响开发效率)
+
+### C1. TL Schema 代码生成 (可选)
+
+**状态**: 📋 评估中
+**出处**: `build-system/` — `SwiftTL` 代码生成器
+**说明**: Telegram 用 TL 协议描述文件自动生成网络层代码。如果我们的 App 有复杂的后端协议，可考虑类似的代码生成方案。
+**预估**: 评估 1 周
+
+### C2. 自定义 Bazel 规则评估
+
+**状态**: 📋 评估中
+**出处**: `build-system/` — 911 个 BUILD 文件
+**说明**: 对于 33+ 个 Package 的项目，SPM 可能成为编译瓶颈。评估 Bazel 的增量编译收益。
+**预估**: 评估 1 周
+
+---
+
+## 四、不适合吸纳的设计 (明确排除)
+
+| 设计 | 排除原因 |
+|------|---------|
+| Lean 4 形式验证 | 97,282 行证明代码，成本极高。仅同步协议级别才值得 |
+| 双 MTProto 引擎 (ObjC + Rust) | 只有 Telegram 规模才需要 fallback 策略 |
+| AccountContext 2,493 行 God Object | 应拆分为多个小 Context 协议 |
+| 279 个 submodule | 过度模块化。TelegramUI 依赖 200+ 模块本质是单体 |
+| 自建 ComponentFlow 完全复刻 | 新项目用 UIKit + 轻量声明式封装即可，不需要 5000 行框架 |
+| AsyncDisplayKit 完整 fork | 维护成本巨大。可选择性借鉴异步渲染模式 |
+
+---
+
+## 五、实施路线图
+
+```
+Phase A (基础设施) — 最高优先级
+  A1. ReactiveKit 强化 (5-7 天)
+  A5. 通用状态机 (2-3 天)
+  A3. Environment<T> 注入 (3-4 天)
+
+Phase B (数据驱动) — 高优先级
+  A2. Postbox 响应式视图层 (7-10 天)
+  B2. 媒体分片管线 (5-7 天)
+
+Phase C (性能) — 中高优先级
+  B1. 虚拟化列表 (7-10 天)
+  B5. 异步渲染管线 (5-7 天)
+
+Phase D (体验) — 中优先级
+  A4. 主题系统 (5-7 天)
+  B3. 多账号架构 (3-5 天)
+  B4. Extension 共享层 (2-3 天)
+
+Phase E (工程) — 评估后决定
+  C1. TL Schema 代码生成
+  C2. Bazel 规则评估
+```
+
+**并行执行策略**: A1 和 A5 可并行；A3 依赖 A1；B 依赖 A1+A2；C 独立。
+
+---
+
+## 六、任务状态追踪
+
+> 用此表追踪每个改进项的状态。任何会话都可以更新此表。
+
+| ID | 改进项 | 状态 | 分支 | 备注 |
+|----|--------|------|------|------|
+| A1 | ReactiveKit 强化 | ⏳ 待实施 | — | |
+| A2 | Postbox 响应式视图层 | ⏳ 待实施 | — | |
+| A3 | Environment\<T\> 注入 | ⏳ 待实施 | — | |
+| A4 | 主题系统 | ⏳ 待实施 | — | |
+| A5 | 通用状态机 | ⏳ 待实施 | — | |
+| B1 | 虚拟化列表 | ⏳ 待实施 | — | |
+| B2 | 媒体分片管线 | ⏳ 待实施 | — | |
+| B3 | 多账号架构 | ⏳ 待实施 | — | |
+| B4 | Extension 共享层 | ⏳ 待实施 | — | |
+| B5 | 异步渲染管线 | ⏳ 待实施 | — | |
+| C1 | TL Schema 代码生成 | 📋 评估中 | — | |
+| C2 | Bazel 规则评估 | 📋 评估中 | — | |
