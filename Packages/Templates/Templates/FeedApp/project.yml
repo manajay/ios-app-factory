@@ -1,0 +1,43 @@
+name: PROJECT_NAME
+options:
+  bundleIdPrefix: BUNDLE_ID
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+packages:
+  Core:
+    path: "../../Packages/Core"
+  UI:
+    path: "../../Packages/UI"
+
+targets:
+  PROJECT_NAME:
+    type: application
+    platform: iOS
+    sources:
+      - path: PROJECT_NAME
+    dependencies:
+      - package: Core
+        product: Networking
+      - package: Core
+        product: DI
+      - package: Core
+        product: ReactiveKit
+      - package: Core
+        product: Localization
+      - package: UI
+        product: DesignSystem
+      - package: UI
+        product: Components
+      - package: UI
+        product: Router
+      - package: UI
+        product: SwipeKit
+      - package: UI
+        product: ImageLoader

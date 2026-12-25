@@ -1,0 +1,83 @@
+# Fastlane Configuration for iOS App Factory
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Run all unit tests"
+  lane :test do
+    scan(
+      workspace: "AppFactory.xcworkspace",
+      scheme: "AppFactory",
+      devices: ["iPhone 15"],
+      clean: true,
+      code_coverage: true
+    )
+  end
+
+  desc "Build debug configuration"
+  lane :build_debug do
+    build_app(
+      workspace: "AppFactory.xcworkspace",
+      scheme: "AppFactory",
+      configuration: "Debug",
+      sdk: "iphoneos",
+      clean: true,
+      export_method: "development",
+      output_directory: "build"
+    )
+  end
+
+  desc "Build release configuration"
+  lane :build_release do
+    build_app(
+      workspace: "AppFactory.xcworkspace",
+      scheme: "AppFactory",
+      configuration: "Release",
+      sdk: "iphoneos",
+      clean: true,
+      export_method: "app-store",
+      output_directory: "build"
+    )
+  end
+
+  desc "Archive for App Store"
+  lane :archive do
+    build_app(
+      workspace: "AppFactory.xcworkspace",
+      scheme: "AppFactory",
+      configuration: "Release",
+      sdk: "iphoneos",
+      clean: true,
+      export_method: "app-store",
+      output_directory: "build",
+      output_name: "AppFactory.ipa"
+    )
+  end
+
+  desc "Upload to TestFlight"
+  lane :upload_testflight do
+    archive
+    upload_to_testflight(
+      ipa: "build/AppFactory.ipa",
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  desc "Upload to distribution platform (Pgyer/Firebase)"
+  lane :upload_distribution do |options|
+    platform = options[:platform] || "pgyer"
+
+    if platform == "pgyer"
+      pgyer(
+        api_key: ENV["PGYER_API_KEY"],
+        ipa: "build/AppFactory.ipa"
+      )
+    elsif platform == "firebase"
+      firebase_app_distribution(
+        app: ENV["FIREBASE_APP_ID"],
+        ipa_path: "build/AppFactory.ipa",
+        groups: "internal-testers"
+      )
+    end
+  end
+end

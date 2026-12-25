@@ -1,0 +1,455 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01F67459E9ECC94AFD462C35 /* Keychain in Frameworks */ = {isa = PBXBuildFile; productRef = 608E77313B985105163B7098 /* Keychain */; };
+		0EBE26E36D406DBB4D0B2F97 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D62EB1FEFFAE0F2D9A9AAF19 /* HomeViewModel.swift */; };
+		1DE337133342FE35A2A56948 /* LoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3810B41785B92BE33C329B5A /* LoginViewController.swift */; };
+		336CC4CB1D032FDF5CC53080 /* DI in Frameworks */ = {isa = PBXBuildFile; productRef = 7C36E6C8631C5633B2DEDE7E /* DI */; };
+		46F0BF8DA7A37BCE5A28CFB9 /* APIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A0DCD6CEF90B9D2D49DC5B /* APIService.swift */; };
+		8899EDCD421F7FE3209BE6C9 /* ReactiveKit in Frameworks */ = {isa = PBXBuildFile; productRef = A030AD5B9CE19E1B9C53CAAD /* ReactiveKit */; };
+		8C2A40F69D98674D4F912B79 /* SecurityKit in Frameworks */ = {isa = PBXBuildFile; productRef = F6AEFBEC799F99856B49CA3D /* SecurityKit */; };
+		96F07F085A4CD9B62C633D60 /* TransferViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E38DE6FA1CF9CFDAEA3951D0 /* TransferViewController.swift */; };
+		A260AEBC0F3AB731DCB332B4 /* Components in Frameworks */ = {isa = PBXBuildFile; productRef = 708CB7ABF8AF10C05411E241 /* Components */; };
+		A76533E726D11B242869B46B /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = 09D85AC5CB615AAC3C422756 /* Persistence */; };
+		AFD9EED5638F5081F23BFFBE /* SecurityKeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0891F83D7D5DC1EC7D2B698 /* SecurityKeyboardView.swift */; };
+		BCA0DE30566EE01DBBF4DE05 /* Networking in Frameworks */ = {isa = PBXBuildFile; productRef = 35848F5B7F8D81FF31E225FB /* Networking */; };
+		C8C951E21618DA27E27CE316 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCB5D84F7B7742870C0907C4 /* AppDelegate.swift */; };
+		D0DEAF1CF2339726FA9720B6 /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51581625D9B18473F6FA3A92 /* LoginViewModel.swift */; };
+		D91F937D7B59B5F371762457 /* SecurityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D684FCA1804504B2983B389B /* SecurityService.swift */; };
+		ED32AA20C0DA2C95D1C50FBF /* TransferViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC208697027AA7D559E27733 /* TransferViewModel.swift */; };
+		F99CB5668691E3CA00B87DDF /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0450EFC2F6218243E5E5406 /* HomeViewController.swift */; };
+		FFC43C874512FFDAC9A0BBC4 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = A3DC535BF0ED7E0199ACE33F /* DesignSystem */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		3810B41785B92BE33C329B5A /* LoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewController.swift; sourceTree = "<group>"; };
+		51581625D9B18473F6FA3A92 /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
+		83A0DCD6CEF90B9D2D49DC5B /* APIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIService.swift; sourceTree = "<group>"; };
+		A0891F83D7D5DC1EC7D2B698 /* SecurityKeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityKeyboardView.swift; sourceTree = "<group>"; };
+		BC208697027AA7D559E27733 /* TransferViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferViewModel.swift; sourceTree = "<group>"; };
+		C22761525A41092D0EA76CEC /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = ../../Packages/Core; sourceTree = SOURCE_ROOT; };
+		C9AE19746D021D713F2D981B /* UI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = UI; path = ../../Packages/UI; sourceTree = SOURCE_ROOT; };
+		D62EB1FEFFAE0F2D9A9AAF19 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
+		D684FCA1804504B2983B389B /* SecurityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityService.swift; sourceTree = "<group>"; };
+		E38DE6FA1CF9CFDAEA3951D0 /* TransferViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferViewController.swift; sourceTree = "<group>"; };
+		F0450EFC2F6218243E5E5406 /* HomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewController.swift; sourceTree = "<group>"; };
+		F2DBD12A69C9059B0A92A05E /* BankingApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BankingApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FCB5D84F7B7742870C0907C4 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CBC583DEA6BF0926043A6E0E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8C2A40F69D98674D4F912B79 /* SecurityKit in Frameworks */,
+				BCA0DE30566EE01DBBF4DE05 /* Networking in Frameworks */,
+				336CC4CB1D032FDF5CC53080 /* DI in Frameworks */,
+				01F67459E9ECC94AFD462C35 /* Keychain in Frameworks */,
+				8899EDCD421F7FE3209BE6C9 /* ReactiveKit in Frameworks */,
+				A76533E726D11B242869B46B /* Persistence in Frameworks */,
+				FFC43C874512FFDAC9A0BBC4 /* DesignSystem in Frameworks */,
+				A260AEBC0F3AB731DCB332B4 /* Components in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3ABA0944967C5D29A62F0381 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				AC89CE4BAB27DFF3622AE684 /* Home */,
+				A5CFECCE701B383CE8B76E7A /* Login */,
+				C3C20433DDAA4B6B09F5E09D /* Transfer */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		44078F168AB9965E81096639 = {
+			isa = PBXGroup;
+			children = (
+				E133BB4BD728FA3213E3B41B /* Packages */,
+				4670699C5A8E315F2CB075A8 /* Sources */,
+				81ECB99B31E74597D94B015D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4670699C5A8E315F2CB075A8 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				FCB5D84F7B7742870C0907C4 /* AppDelegate.swift */,
+				3ABA0944967C5D29A62F0381 /* Features */,
+				C3CF459C6DF43F3FD4C6CE3F /* Services */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		81ECB99B31E74597D94B015D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F2DBD12A69C9059B0A92A05E /* BankingApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A5CFECCE701B383CE8B76E7A /* Login */ = {
+			isa = PBXGroup;
+			children = (
+				3810B41785B92BE33C329B5A /* LoginViewController.swift */,
+				51581625D9B18473F6FA3A92 /* LoginViewModel.swift */,
+			);
+			path = Login;
+			sourceTree = "<group>";
+		};
+		AC89CE4BAB27DFF3622AE684 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				F0450EFC2F6218243E5E5406 /* HomeViewController.swift */,
+				D62EB1FEFFAE0F2D9A9AAF19 /* HomeViewModel.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		C3C20433DDAA4B6B09F5E09D /* Transfer */ = {
+			isa = PBXGroup;
+			children = (
+				A0891F83D7D5DC1EC7D2B698 /* SecurityKeyboardView.swift */,
+				E38DE6FA1CF9CFDAEA3951D0 /* TransferViewController.swift */,
+				BC208697027AA7D559E27733 /* TransferViewModel.swift */,
+			);
+			path = Transfer;
+			sourceTree = "<group>";
+		};
+		C3CF459C6DF43F3FD4C6CE3F /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				83A0DCD6CEF90B9D2D49DC5B /* APIService.swift */,
+				D684FCA1804504B2983B389B /* SecurityService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		E133BB4BD728FA3213E3B41B /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C22761525A41092D0EA76CEC /* Core */,
+				C9AE19746D021D713F2D981B /* UI */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		797DB3E721033053FFD57286 /* BankingApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 26D8E872A784624200D6EA3C /* Build configuration list for PBXNativeTarget "BankingApp" */;
+			buildPhases = (
+				B6C3646D4FCF0E72EF160099 /* Sources */,
+				CBC583DEA6BF0926043A6E0E /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BankingApp;
+			packageProductDependencies = (
+				F6AEFBEC799F99856B49CA3D /* SecurityKit */,
+				35848F5B7F8D81FF31E225FB /* Networking */,
+				7C36E6C8631C5633B2DEDE7E /* DI */,
+				608E77313B985105163B7098 /* Keychain */,
+				A030AD5B9CE19E1B9C53CAAD /* ReactiveKit */,
+				09D85AC5CB615AAC3C422756 /* Persistence */,
+				A3DC535BF0ED7E0199ACE33F /* DesignSystem */,
+				708CB7ABF8AF10C05411E241 /* Components */,
+			);
+			productName = BankingApp;
+			productReference = F2DBD12A69C9059B0A92A05E /* BankingApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F1DB1F22DA3956BBD6A4C6F5 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 2E9B57FF88755D8518D0014A /* Build configuration list for PBXProject "BankingApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 44078F168AB9965E81096639;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E0A8EE929DAA7653EB68925B /* XCLocalSwiftPackageReference "../../Packages/Core" */,
+				A9A702E81522AEA92744DEC0 /* XCLocalSwiftPackageReference "../../Packages/UI" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 81ECB99B31E74597D94B015D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				797DB3E721033053FFD57286 /* BankingApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B6C3646D4FCF0E72EF160099 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				46F0BF8DA7A37BCE5A28CFB9 /* APIService.swift in Sources */,
+				C8C951E21618DA27E27CE316 /* AppDelegate.swift in Sources */,
+				F99CB5668691E3CA00B87DDF /* HomeViewController.swift in Sources */,
+				0EBE26E36D406DBB4D0B2F97 /* HomeViewModel.swift in Sources */,
+				1DE337133342FE35A2A56948 /* LoginViewController.swift in Sources */,
+				D0DEAF1CF2339726FA9720B6 /* LoginViewModel.swift in Sources */,
+				AFD9EED5638F5081F23BFFBE /* SecurityKeyboardView.swift in Sources */,
+				D91F937D7B59B5F371762457 /* SecurityService.swift in Sources */,
+				96F07F085A4CD9B62C633D60 /* TransferViewController.swift in Sources */,
+				ED32AA20C0DA2C95D1C50FBF /* TransferViewModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		28D1D18E9A050650B709123D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.appfactory.banking;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		50EBC5D343ECC094A6A4324A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CCAD5AAD5C2205EA065AD65F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E71ABB5236B0165EB2608479 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.appfactory.banking;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		26D8E872A784624200D6EA3C /* Build configuration list for PBXNativeTarget "BankingApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				28D1D18E9A050650B709123D /* Debug */,
+				E71ABB5236B0165EB2608479 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2E9B57FF88755D8518D0014A /* Build configuration list for PBXProject "BankingApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				50EBC5D343ECC094A6A4324A /* Debug */,
+				CCAD5AAD5C2205EA065AD65F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A9A702E81522AEA92744DEC0 /* XCLocalSwiftPackageReference "../../Packages/UI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/UI;
+		};
+		E0A8EE929DAA7653EB68925B /* XCLocalSwiftPackageReference "../../Packages/Core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/Core;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		09D85AC5CB615AAC3C422756 /* Persistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Persistence;
+		};
+		35848F5B7F8D81FF31E225FB /* Networking */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Networking;
+		};
+		608E77313B985105163B7098 /* Keychain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Keychain;
+		};
+		708CB7ABF8AF10C05411E241 /* Components */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Components;
+		};
+		7C36E6C8631C5633B2DEDE7E /* DI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DI;
+		};
+		A030AD5B9CE19E1B9C53CAAD /* ReactiveKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ReactiveKit;
+		};
+		A3DC535BF0ED7E0199ACE33F /* DesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DesignSystem;
+		};
+		F6AEFBEC799F99856B49CA3D /* SecurityKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SecurityKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F1DB1F22DA3956BBD6A4C6F5 /* Project object */;
+}

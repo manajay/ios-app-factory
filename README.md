@@ -38,8 +38,9 @@
 - **MessageBus** - 消息总线（类型安全的发布/订阅）
 - **AOPKit** - 面向切面编程（方法交换/切面拦截）
 - **LaunchKit** - 启动任务框架（优先级调度/依赖解析）
+- **ServiceRegistry** - 服务注册表（Protocol-Service 跨模块通信）
 
-✅ **状态**：已完成，14 个模块全部可用，77+ 个单元测试全部通过
+✅ **状态**：已完成，15 个模块全部可用，85+ 个单元测试全部通过
 
 ### 2. AppFactoryUI - UI 组件库
 
@@ -200,6 +201,48 @@ Task {
 }
 ```
 
+#### 服务注册表（Protocol-Service 跨模块通信）
+
+```swift
+import ServiceRegistry
+
+// 1. 定义服务协议
+protocol UserServiceProtocol {
+    func getUser(id: String) async throws -> UserDTO
+}
+
+// 2. 实现服务
+final class UserServiceImpl: UserServiceProtocol {
+    func getUser(id: String) async throws -> UserDTO { ... }
+}
+
+// 3. 定义模块装配
+enum UserModule: ModuleAssembly {
+    static var name: String { "UserModule" }
+    static var dependencies: [ModuleAssembly.Type] { [NetworkModule.self] }
+    
+    static func assemble(services: ServiceRegistry) {
+        services.register(UserServiceProtocol.self, lifecycle: .userScoped) {
+            UserServiceImpl()
+        }
+    }
+}
+
+// 4. 应用启动时装配
+AppAssembly.bootstrap(modules: [
+    NetworkModule.self,
+    UserModule.self
+])
+
+// 5. 在其他模块中解析使用
+if let userService = ServiceRegistry.shared.resolve(UserServiceProtocol.self) {
+    let user = try await userService.getUser(id: "123")
+}
+
+// 6. 用户登出时清空 userScoped 服务
+AppAssembly.onUserLogout()
+```
+
 #### 崩溃监控
 
 ```swift
@@ -334,6 +377,53 @@ Router.shared.register("/user/:id") { parameters in
 
 // 导航
 Router.shared.navigate(to: "/user/123")
+
+// 带元数据的导航（需要登录）
+var navigation = RouterNavigation(
+    path: "/profile",
+    metadata: RouteMetadata(requiresAuth: true)
+)
+Router.shared.navigate(navigation)
+```
+
+#### 路由拦截器（四态模型）
+
+```swift
+import Router
+
+// 1. 登录门禁拦截器（suspend/resume 模式）
+let authInterceptor = AuthInterceptor(
+    isLoggedIn: { AuthService.shared.isLoggedIn },
+    presentLogin: { resume in
+        LoginPresenter.show { success in
+            if success { resume() }  // 登录成功，继续原导航
+        }
+    }
+)
+Router.shared.addInterceptor(authInterceptor)
+
+// 2. 灰度降级拦截器（redirect 模式）
+let grayInterceptor = GrayReleaseInterceptor(
+    pathsToCheck: ["/checkout"],
+    isFeatureEnabled: { FeatureFlags.isEnabled("new_checkout") },
+    fallbackPath: "/web/checkout"  // 原生页崩溃 → Web 兜底
+)
+Router.shared.addInterceptor(grayInterceptor)
+
+// 3. 权限检查拦截器
+let permInterceptor = PermissionInterceptor(
+    currentUserRole: { AuthService.shared.currentUser?.role },
+    presentAccessDenied: { message in
+        showAlert(message)
+    }
+)
+Router.shared.addInterceptor(permInterceptor)
+
+// 拦截器优先级（越高越先执行）
+// authentication = 100
+// permission = 200
+// grayRelease = 300
+// logging = 999
 ```
 
 ### AppFactoryDebug 使用示例
@@ -459,6 +549,45 @@ AppFactoryDebug → AppFactoryUI → AppFactoryCore
 - [x] DSActionSheet - Bottom action sheet with icons
 - [x] LaunchKit - Launch task framework with priority scheduling and dependency resolution
 - [x] ARCHITECTURE.md - Module assembly guide
+
+### Phase 9: ServiceRegistry (Protocol-Service 跨模块通信) ✅
+- [x] ServiceProtocol - 服务协议标记
+- [x] ServiceLifecycle - 生命周期管理
+- [x] ServiceRegistry - 服务注册表（线程安全）
+- [x] ModuleAssembly - 模块装配协议
+- [x] AppAssembly - 装配根（拓扑排序 + 启动自检）
+- [x] 单元测试（8/8 通过）
+
+### Phase 10: 拦截式 Router (四态模型) ✅
+- [x] InterceptorResult 四态：proceed / redirect / suspend / reject
+- [x] RouteMetadata - 路由元数据（requiresAuth / requiredRole / featureFlag）
+- [x] AuthInterceptor - 登录门禁（suspend/resume 模式）
+- [x] GrayReleaseInterceptor - 灰度降级（redirect 模式）
+- [x] PermissionInterceptor - 权限检查
+- [x] LoggingInterceptor - 日志记录
+- [x] InterceptorPriority 常量
+- [x] 向后兼容（.continue → .proceed, .block → .reject）
+
+### Phase 11: CI 反模式检查 ✅
+- [x] check-component-anti-patterns.sh 脚本
+- [x] 检查胖接口（Interface 层完整 Entity）
+- [x] 检查巨型 CommonKit（文件数/代码行数）
+- [x] 检查循环依赖（DAG 验证）
+- [x] 检查 userScoped 服务清理
+
+### Phase 12: 示例 Feature 模块 ✅
+- [x] UserFeature 模块（Interface + Impl 分离）
+- [x] UserDTO 最小投影（避免胖接口）
+- [x] UserServiceProtocol 服务协议
+- [x] UserServiceImpl 实现
+- [x] UserModuleAssembly 装配器
+- [x] 单元测试（3/3 通过）
+
+### Phase 13: 完整文档 ✅
+- [x] COMPONENT_ARCHITECTURE.md - 架构设计文档
+- [x] COMPONENT_BEST_PRACTICES.md - 最佳实践指南
+- [x] UserFeature/README.md - 示例模块说明
+- [x] ios-modular-architecture 技能文档
 
 ### Phase 3: Debug Layer ✅
 - [x] DebugPanel

@@ -1,0 +1,166 @@
+name: AppFactory
+options:
+  bundleIdPrefix: com.appfactory
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: "Automatic"
+
+configs:
+  Debug:
+    DEBUG_INFORMATION_FORMAT: "dwarf-with-dsym"
+    SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG"
+  Release:
+    DEBUG_INFORMATION_FORMAT: "dwarf-with-dsym"
+    SWIFT_OPTIMIZATION_LEVEL: "-O"
+    SWIFT_COMPILATION_MODE: "wholemodule"
+
+# Local packages
+packages:
+  Core:
+    path: Packages/Core
+  UI:
+    path: Packages/UI
+  Media:
+    path: Packages/Media
+  Debug:
+    path: Packages/Debug
+
+# Reference app targets
+targets:
+  Telegram:
+    type: application
+    platform: iOS
+    sources:
+      - path: Apps/Telegram/Sources
+      - path: Apps/Telegram/Resources/Assets.xcassets
+    resources:
+      - path: Apps/Telegram/Resources
+    dependencies:
+      - package: Core
+        product: DI
+      - package: Core
+        product: MessageBus
+      - package: Core
+        product: ReactiveKit
+      - package: Core
+        product: Networking
+      - package: Core
+        product: Persistence
+      - package: Core
+        product: Keychain
+      - package: Core
+        product: SecurityKit
+      - package: Core
+        product: WebSocketKit
+      - package: UI
+        product: DesignSystem
+      - package: UI
+        product: Components
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.telegram"
+        PRODUCT_NAME: "Telegram"
+        INFOPLIST_FILE: "Apps/Telegram/Resources/Info.plist"
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_LAUNCHSCREEN_NAME: LaunchScreen
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+
+  BankingApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Apps/BankingApp/Sources
+      - path: Apps/BankingApp/Resources/Assets.xcassets
+    resources:
+      - path: Apps/BankingApp/Resources
+    dependencies:
+      - package: Core
+        product: DI
+      - package: Core
+        product: ReactiveKit
+      - package: Core
+        product: Networking
+      - package: Core
+        product: Persistence
+      - package: Core
+        product: Keychain
+      - package: Core
+        product: SecurityKit
+      - package: UI
+        product: DesignSystem
+      - package: UI
+        product: Components
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.banking"
+        PRODUCT_NAME: "BankingApp"
+        INFOPLIST_FILE: "Apps/BankingApp/Resources/Info.plist"
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_LAUNCHSCREEN_NAME: LaunchScreen
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+
+  ShortVideoApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Apps/ShortVideoApp/Sources
+      - path: Apps/ShortVideoApp/Resources/Assets.xcassets
+    resources:
+      - path: Apps/ShortVideoApp/Resources
+    dependencies:
+      - package: Core
+        product: DI
+      - package: Core
+        product: ReactiveKit
+      - package: Core
+        product: WebSocketKit
+      - package: UI
+        product: DesignSystem
+      - package: UI
+        product: Components
+      - package: UI
+        product: SwipeKit
+      - package: UI
+        product: ShareKit
+      - package: Media
+        product: VideoPlayer
+      - package: Media
+        product: VideoPlayerBackend
+      - package: Media
+        product: VideoRecorder
+      - package: Media
+        product: VideoPreloader
+      - package: Media
+        product: BeautyFilter
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.shortvideo"
+        PRODUCT_NAME: "ShortVideoApp"
+        INFOPLIST_FILE: "Apps/ShortVideoApp/Resources/Info.plist"
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_LAUNCHSCREEN_NAME: LaunchScreen
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+
+# Asset catalog configuration
+assetCatalogs:
+  - path: Apps/Telegram/Resources/Assets.xcassets
+  - path: Apps/BankingApp/Resources/Assets.xcassets
+  - path: Apps/ShortVideoApp/Resources/Assets.xcassets
