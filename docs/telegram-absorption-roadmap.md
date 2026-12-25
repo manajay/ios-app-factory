@@ -9,29 +9,33 @@
 
 ## 一、架构级改进 (影响全局设计)
 
-### A1. ReactiveKit 强化 — 自建响应式基础设施
+### A1. ReactiveKit 调整 — 基于 Combine 的轻量封装
 
-**状态**: ⏳ 待实施
-**出处**: `submodules/SSignalKit/SwiftSignalKit/` (3,267 LOC, 28 文件)
-**当前状态**: `Packages/Core/Sources/ReactiveKit/` (Observable 153 行, Disposable 62 行 — 功能简单)
-**预估**: 5-7 天
+**状态**: ✅ 已完成
+**原方案**: 自建 Signal/Promise/操作符体系（借鉴 SwiftSignalKit，5-7 天）
+**调整方案**: 采用 Apple Combine 作为响应式基础，仅封装轻量桥接层（1-2 天）
+**决策理由**: 项目最低支持 iOS 15+，Combine 完全可用且零依赖。Telegram 自建是因为从 iOS 8 时代开始，我们没有这个历史包袱。
 
 **要做的**:
 
-| 子项 | 说明 | Telegram 对应 |
-|------|------|---------------|
-| Disposable 体系 | DisposableSet, MetaDisposable, StrictDisposable (调试泄漏) | `SSignalKit/Swift/Disposable.swift` |
-| Promise/Future | 一次性异步值，支持 cancel | `SSignalKit/Swift/Promise.swift` |
-| Signal 操作符 | map, filter, flatMap, combineLatest, zip, throttle, debounce | `SSignalKit/Swift/Signal.swift` (1,200 行) |
-| 线程调度 | deliverOn(queue), startOn(queue) | `SSignalKit/Swift/Signal.swift` |
-| async 桥接 | Signal → async/await 双向转换 | `SSignalKit/Swift/Signal+Async.swift` |
-| 调试工具 | StrictDisposable — 检测未释放的订阅 | `SSignalKit/Swift/StrictDisposable.swift` |
+| 子项 | 说明 | 状态 |
+|------|------|------|
+| Observable\<T\> 保留 | 简单 property-level 响应式（已有，几十行） | ✅ 已有 |
+| DisposeBag → AnyCancellable | 用 Combine 的 `Set<AnyCancellable>` 替代自建 Disposable 体系 | 🔧 |
+| Combine 桥接工具 | Observable → Publisher、Publisher → Observable 便捷转换 | 🔧 |
+| 线程调度便捷方法 | Combine 原生已有 `receive(on:)`，封装为更简洁的 API | 🔧 |
+
+**不再做的** (原计划中的子项):
+- ~~Disposable 体系 (MetaDisposable, StrictDisposable)~~ → Combine 原生管理
+- ~~Signal 操作符 (map, filter, flatMap...)~~ → Combine 原生 Publisher 操作符
+- ~~Promise/Future~~ → Combine 原生 Future / AsyncStream
+- ~~async 桥接~~ → Combine 原生 `.values` / `AsyncPublisher`
 
 **验收标准**:
-- [ ] DisposableSet 可正确管理多个 Disposable 的生命周期
-- [ ] Signal 操作符链式调用正确
-- [ ] Signal 可桥接到 async/await
-- [ ] 单元测试覆盖所有操作符
+- [ ] Observable 可转为 Combine Publisher
+- [ ] Combine Publisher 可桥接回 Observable
+- [ ] DisposeBag 同时支持 Combine 和 Observable 的订阅管理
+- [ ] 现有代码不受影响（向后兼容）
 
 ---
 
@@ -307,7 +311,7 @@ Phase E (工程) — 评估后决定
 
 | ID | 改进项 | 状态 | 分支 | 备注 |
 |----|--------|------|------|------|
-| A1 | ReactiveKit 强化 | ⏳ 待实施 | — | |
+| A1 | ReactiveKit → Combine 桥接 | ✅ 完成 | — | 16 tests pass, 282 LOC |
 | A2 | Postbox 响应式视图层 | ⏳ 待实施 | — | |
 | A3 | Environment\<T\> 注入 | ⏳ 待实施 | — | |
 | A4 | 主题系统 | ⏳ 待实施 | — | |

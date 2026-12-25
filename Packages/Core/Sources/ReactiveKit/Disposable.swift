@@ -1,13 +1,16 @@
 import Foundation
+import Combine
 
+/// A resource that can be released/cancelled.
 public protocol Disposable {
     func dispose()
 }
 
+/// A disposable backed by a closure. Thread-safe, called at most once.
 public final class AnonymousDisposable: Disposable {
     private let lock = NSLock()
     private var isDisposed = false
-    private let disposeAction: () -> Void
+    private var disposeAction: (() -> Void)?
 
     public init(_ dispose: @escaping () -> Void) {
         self.disposeAction = dispose
@@ -15,59 +18,65 @@ public final class AnonymousDisposable: Disposable {
 
     public func dispose() {
         lock.lock()
-        defer { lock.unlock() }
-        guard !isDisposed else { return }
+        guard !isDisposed else { lock.unlock(); return }
         isDisposed = true
-        disposeAction()
-    }
-}
-
-public final class CompositeDisposable: Disposable {
-    private let lock = NSLock()
-    private var disposables: [Disposable] = []
-
-    public init() {}
-
-    public func add(_ disposable: Disposable) {
-        lock.lock()
-        defer { lock.unlock() }
-        disposables.append(disposable)
-    }
-
-    public func dispose() {
-        lock.lock()
-        let items = disposables
-        disposables.removeAll()
+        let action = disposeAction
+        disposeAction = nil
         lock.unlock()
-        items.forEach { $0.dispose() }
+        action?()
     }
 }
 
-/// A collection that automatically disposes all added disposables when deallocated.
-/// Similar to RxSwift's DisposeBag.
-public final class DisposeBag: Disposable {
-    private let composite = CompositeDisposable()
+/// Auto-disposing bag that works with both Combine and Observable subscriptions.
+///
+/// Wraps `Set<AnyCancellable>` for Combine, and provides `.add()` for custom Disposables.
+public final class DisposeBag {
+    private var cancellables = Set<AnyCancellable>()
+    private let lock = NSLock()
 
     public init() {}
 
-    /// Add a disposable to the bag
-    public func add(_ disposable: Disposable) {
-        composite.add(disposable)
+    /// Store a Combine cancellable
+    public func store(_ cancellable: AnyCancellable) {
+        lock.lock()
+        cancellables.insert(cancellable)
+        lock.unlock()
     }
 
-    /// Dispose all contained disposables
-    public func dispose() {
-        composite.dispose()
+    /// Store a custom Disposable (wrapped as AnyCancellable)
+    public func store(_ disposable: Disposable) {
+        store(AnyCancellable { disposable.dispose() })
+    }
+
+    /// Store using Combine's native syntax: `sink { }.store(in: bag)`
+    public func insert(_ cancellable: AnyCancellable) {
+        store(cancellable)
+    }
+
+    /// Cancel all subscriptions
+    public func cancelAll() {
+        lock.lock()
+        let snapshot = cancellables
+        cancellables.removeAll()
+        lock.unlock()
+        snapshot.forEach { $0.cancel() }
     }
 
     deinit {
-        dispose()
+        cancelAll()
     }
 }
 
-/// Operator to add disposable to a dispose bag (RxSwift-compatible)
+/// Operator: `disposable.dispose(in: bag)`
 extension Disposable {
     public func dispose(in bag: DisposeBag) {
-        bag.add(self)
+        bag.store(self)
+    }
+}
+
+/// Combine bridge: `anyCancellable.store(in: bag)`
+extension AnyCancellable {
+    public func store(in bag: DisposeBag) {
+        bag.store(self)
     }
 }
