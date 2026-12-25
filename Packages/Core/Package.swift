@@ -106,7 +106,7 @@ let package = Package(
         ),
         .testTarget(
             name: "DITests",
-            dependencies: ["DI"],
+            dependencies: ["DI", "ReactiveKit"],
             path: "Tests/DITests"
         ),
         .target(
