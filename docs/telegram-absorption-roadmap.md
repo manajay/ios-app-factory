@@ -376,7 +376,7 @@ Phase H (App 模板) — 新增
 | G1 | WebSocketKit | ✅ 完成 | — | 长连接 + 自动重连 + 心跳, 23 tests |
 | G2 | VideoRecorder | ✅ 完成 | — | 相机采集 + 分段录制, 15 tests |
 | G3 | VideoEditor | 📋 待实施 | — | 剪辑 + 转场 + 滤镜 |
-| G4 | ShareKit | 📋 待实施 | — | 社交平台分享 |
+| G4 | ShareKit | ✅ 完成 | — | 社交平台分享, 29 tests |
 | G5 | BeautyFilter | 📋 待实施 | — | 美颜 + LUT 滤镜 (Metal) |
 | H1 | BankingApp 模板 | 📋 待实施 | — | 银行方向参考实现 |
 | H2 | ShortVideoApp 模板 | 📋 待实施 | — | 抖音方向参考实现 |

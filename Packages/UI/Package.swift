@@ -16,7 +16,8 @@ let package = Package(
         .library(name: "LayoutKit", targets: ["LayoutKit"]),
         .library(name: "AnimationKit", targets: ["AnimationKit"]),
         .library(name: "RichTextKit", targets: ["RichTextKit"]),
-        .library(name: "SwipeKit", targets: ["SwipeKit"])
+        .library(name: "SwipeKit", targets: ["SwipeKit"]),
+        .library(name: "ShareKit", targets: ["ShareKit"])
     ],
     dependencies: [
         .package(url: "https://github.com/onevcat/Kingfisher.git", from: "7.12.0"),
@@ -96,6 +97,15 @@ let package = Package(
         .target(
             name: "SwipeKit",
             path: "Sources/SwipeKit"
+        ),
+        .target(
+            name: "ShareKit",
+            path: "Sources/ShareKit"
+        ),
+        .testTarget(
+            name: "ShareKitTests",
+            dependencies: ["ShareKit"],
+            path: "Tests/ShareKitTests"
         )
     ]
 )
