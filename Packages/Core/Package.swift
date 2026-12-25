@@ -24,7 +24,8 @@ let package = Package(
         .library(name: "AOPKit", targets: ["AOPKit"]),
         .library(name: "LaunchKit", targets: ["LaunchKit"]),
         .library(name: "Localization", targets: ["Localization"]),
-        .library(name: "StateMachine", targets: ["StateMachine"])
+        .library(name: "StateMachine", targets: ["StateMachine"]),
+        .library(name: "SecurityKit", targets: ["SecurityKit"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -187,6 +188,16 @@ let package = Package(
             name: "StateMachineTests",
             dependencies: ["StateMachine", "ReactiveKit"],
             path: "Tests/StateMachineTests"
+        ),
+        .target(
+            name: "SecurityKit",
+            dependencies: ["Keychain"],
+            path: "Sources/SecurityKit"
+        ),
+        .testTarget(
+            name: "SecurityKitTests",
+            dependencies: ["SecurityKit"],
+            path: "Tests/SecurityKitTests"
         )
     ]
 )
