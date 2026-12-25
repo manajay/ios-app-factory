@@ -187,4 +187,4 @@ final class MessageBubbleCell: UITableViewCell {
             bubbleView.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.leadingAnchor, constant: 12).isActive = true
         }
     }
-}
+}#endif

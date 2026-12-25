@@ -2,6 +2,7 @@
 import UIKit
 import CoreImage
 import BeautyFilter
+import VideoRecorder
 
 /// Edit screen — beauty filter preview and adjustment.
 ///

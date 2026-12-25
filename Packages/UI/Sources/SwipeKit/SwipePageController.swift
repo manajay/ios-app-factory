@@ -58,7 +58,7 @@ public class SwipePageController: UIViewController {
 
     // MARK: - Properties
 
-    public let configuration: SwipeConfiguration
+    public var configuration: SwipeConfiguration
 
     private var collectionView: UICollectionView!
     private var cellFactories: [String: () -> SwipeContentCell] = [:]

@@ -44,11 +44,9 @@ public struct DefaultRichTextParser: RichTextParser {
                 }
 
                 // Append the styled match (without markers)
-                let contentRange = Range(
-                    remaining.index(remaining.startIndex, offsetBy: match.rangeOffset + match.markerLength),
-                    remaining.index(remaining.startIndex, offsetBy: match.rangeOffset + match.rangeOffset2 - match.markerLength)
-                )
-                let content = String(remaining[contentRange])
+                let contentStart = remaining.index(remaining.startIndex, offsetBy: match.rangeOffset + match.markerLength)
+                let contentEnd = remaining.index(remaining.startIndex, offsetBy: match.rangeOffset + match.rangeOffset2 - match.markerLength)
+                let content = String(remaining[contentStart..<contentEnd])
                 result.append(makeStyledString(content, style: match.style))
 
                 // Advance past the match

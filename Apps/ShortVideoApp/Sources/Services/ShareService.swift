@@ -17,12 +17,12 @@ final class ShareService {
 
     private func configurePlatforms() {
         // Configure social platform SDKs (requires actual SDK integration)
-        manager.configureSocial(configuration: ShareConfiguration(
-            weChatAppID: "wx_example_app_id",
-            qqAppID: "qq_example_app_id",
-            weiboAppKey: "weibo_example_key",
-            weChatUniversalLink: "https://example.com/universal-link/"
-        ))
+        var config = ShareConfiguration()
+        config.weChatAppID = "wx_example_app_id"
+        config.qqAppID = "qq_example_app_id"
+        config.weiboAppKey = "weibo_example_key"
+        config.weChatUniversalLink = "https://example.com/universal-link/"
+        manager.configureSocial(configuration: config)
 
         // Built-in providers are auto-registered (system share, clipboard)
         print("[ShareService] Available platforms: \(manager.registeredPlatforms)")

@@ -56,10 +56,10 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
             switch indexPath.row {
             case 0:
                 cell.textLabel?.text = "Light Theme"
-                cell.accessoryType = ThemeManager.shared.currentTheme == .light ? .checkmark : .none
+                cell.accessoryType = ThemeManager.shared.preference == .light ? .checkmark : .none
             case 1:
                 cell.textLabel?.text = "Dark Theme"
-                cell.accessoryType = ThemeManager.shared.currentTheme == .dark ? .checkmark : .none
+                cell.accessoryType = ThemeManager.shared.preference == .dark ? .checkmark : .none
             default: break
             }
         } else {
@@ -72,9 +72,9 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         guard indexPath.section == 0 else { return }
-        let theme: Theme = indexPath.row == 0 ? .light : .dark
-        ThemeManager.shared.apply(theme: theme)
-        MessageBus.shared.publish(AppEvent.themeChanged)
+        let preference: ThemePreference = indexPath.row == 0 ? .light : .dark
+        ThemeManager.shared.setPreference(preference)
+        Task { await MessageBus.shared.publish(AppEvent.themeChanged) }
         tableView.reloadData()
     }
 }

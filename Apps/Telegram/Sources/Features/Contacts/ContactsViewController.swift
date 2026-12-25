@@ -79,4 +79,4 @@ extension ContactsViewController: UITableViewDataSource, UITableViewDelegate {
     func sectionIndexTitles(for tableView: UITableView) -> [String]? {
         Array(Set(contacts.map { String($0.name.prefix(1)) })).sorted()
     }
-}
+}#endif

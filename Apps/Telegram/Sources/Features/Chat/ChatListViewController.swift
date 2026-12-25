@@ -98,4 +98,4 @@ extension ChatListViewController: UISearchResultsUpdating {
     func updateSearchResults(for searchController: UISearchController) {
         viewModel.searchQuery.value = searchController.searchBar.text ?? ""
     }
-}
+}#endif

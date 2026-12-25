@@ -259,7 +259,7 @@ public final class AsyncRenderer {
     private static func layoutText(_ text: TextSpec, availableSize: CGSize) -> (CGSize, [LayoutElement]) {
         let attrStr = text.attributedString
         let boundingRect = attrStr.boundingRect(
-            with: CGSize(width: availableSize.width, height: .greatestFiniteValue),
+            with: CGSize(width: availableSize.width, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
             context: nil
         )
@@ -336,13 +336,13 @@ public final class AsyncRenderer {
         case .text(let text):
             let attrStr = text.attributedString
             let drawRect = attrStr.boundingRect(
-                with: CGSize(width: rect.width, height: .greatestFiniteValue),
+                with: CGSize(width: rect.width, height: .greatestFiniteMagnitude),
                 options: [.usesLineFragmentOrigin, .usesFontLeading],
                 context: nil
             )
             let textRect = CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: ceil(drawRect.height))
             context.saveGState()
-            context.textMatrix(.identity)
+            context.textMatrix = .identity
             context.translateBy(x: 0, y: textRect.maxY)
             context.scaleBy(x: 1, y: -1)
             let framesetter = CTFramesetterCreateWithAttributedString(attrStr)

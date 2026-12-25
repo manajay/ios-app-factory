@@ -55,6 +55,6 @@ final class SyncService {
         }
 
         // Publish on the message bus so ChatViewModel can react.
-        MessageBus.shared.publish(AppEvent.didReceiveMessage(conversationId: conversationId))
+        Task { await MessageBus.shared.publish(AppEvent.didReceiveMessage(conversationId: conversationId)) }
     }
 }

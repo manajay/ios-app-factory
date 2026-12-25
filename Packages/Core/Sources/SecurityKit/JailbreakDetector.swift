@@ -3,6 +3,7 @@ import UIKit
 #else
 import Foundation
 #endif
+import MachO
 
 /// Detects whether the device is jailbroken.
 ///

@@ -61,6 +61,10 @@ public final class SecurityBootstrapper {
     /// Names of failed steps.
     public private(set) var failedSteps: [(name: String, error: Error)] = []
 
+    // MARK: - Initialization
+
+    public init() {}
+
     // MARK: - Registration
 
     /// Add an initialization step.
