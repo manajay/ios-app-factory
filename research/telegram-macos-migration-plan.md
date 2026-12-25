@@ -644,6 +644,46 @@ done
 
 ---
 
+## Phase 2: Agent 协调机制（2026-12-26 完成）
+
+### 2.1 交付物
+
+| 文件 | 说明 |
+|------|------|
+| `research/agent-coordination/README.md` | 协调机制说明文档 |
+| `research/agent-coordination/tools/claim.sh` | 认领任务脚本 |
+| `research/agent-coordination/tools/done.sh` | 完成任务脚本 |
+| `research/agent-coordination/tools/status.sh` | 查看状态脚本 |
+| `research/agent-coordination/tasks/backlog.md` | 任务待办列表 |
+| `research/agent-coordination/announcements/2026-12-26-init.md` | 初始化公告 |
+
+### 2.2 使用方式
+
+```bash
+# 认领任务
+./tools/claim.sh S-001 Atlas-1
+
+# 完成任务
+./tools/done.sh S-001 abc1234 "tests passed, code reviewed"
+
+# 查看状态
+./tools/status.sh
+```
+
+### 2.3 演示结果
+
+```
+=== Task Status ===
+
+Task ID    | Agent           | Status         
+-----------|-----------------|-----------------
+C-001      | Atlas-1         | Done           
+
+Total: 1 tasks
+```
+
+---
+
 ## 六、Phase 3: MCP 工具集成
 
 ### 6.1 MCP 服务器设计
