@@ -23,7 +23,8 @@ let package = Package(
         .library(name: "MessageBus", targets: ["MessageBus"]),
         .library(name: "AOPKit", targets: ["AOPKit"]),
         .library(name: "LaunchKit", targets: ["LaunchKit"]),
-        .library(name: "Localization", targets: ["Localization"])
+        .library(name: "Localization", targets: ["Localization"]),
+        .library(name: "StateMachine", targets: ["StateMachine"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -58,13 +59,18 @@ let package = Package(
         .target(
             name: "Persistence",
             dependencies: [
-                .product(name: "GRDB", package: "GRDB.swift")
+                .product(name: "GRDB", package: "GRDB.swift"),
+                "ReactiveKit"
             ],
             path: "Sources/Persistence"
         ),
         .testTarget(
             name: "PersistenceTests",
-            dependencies: ["Persistence"],
+            dependencies: [
+                "Persistence",
+                "ReactiveKit",
+                .product(name: "GRDB", package: "GRDB.swift")
+            ],
             path: "Tests/PersistenceTests"
         ),
         .target(
@@ -171,6 +177,16 @@ let package = Package(
             name: "Localization",
             dependencies: ["ReactiveKit"],
             path: "Sources/Localization"
+        ),
+        .target(
+            name: "StateMachine",
+            dependencies: ["ReactiveKit"],
+            path: "Sources/StateMachine"
+        ),
+        .testTarget(
+            name: "StateMachineTests",
+            dependencies: ["StateMachine", "ReactiveKit"],
+            path: "Tests/StateMachineTests"
         )
     ]
 )

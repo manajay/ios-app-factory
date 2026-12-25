@@ -71,4 +71,84 @@ final class DesignSystemTests: XCTestCase {
         XCTAssertNotEqual(light, dark)
         #endif
     }
+
+    // MARK: - Theme Struct Tests
+
+    @MainActor
+    func testDefaultLightTheme() {
+        let theme = Theme.defaultLight
+        XCTAssertEqual(theme.name, "Light")
+        XCTAssertEqual(theme.spacing.md, 16)
+        XCTAssertEqual(theme.radii.medium, 8)
+        XCTAssertEqual(theme.typography.body.pointSize, 17)
+    }
+
+    @MainActor
+    func testDefaultDarkTheme() {
+        let theme = Theme.defaultDark
+        XCTAssertEqual(theme.name, "Dark")
+    }
+
+    func testWithUpdatedColor() {
+        let original = Theme.defaultLight
+        let updated = original.withUpdated(\.colors.primary, DSPlatformColor.red)
+        XCTAssertEqual(updated.colors.primary, DSPlatformColor.red)
+        // Other colors unchanged
+        XCTAssertEqual(updated.spacing, original.spacing)
+    }
+
+    func testWithUpdatedNested() {
+        let updated = Theme.defaultLight.withUpdated(\.colors) { colors in
+            var c = colors
+            c.primary = DSPlatformColor.red
+            c.accent = DSPlatformColor.orange
+            return c
+        }
+        XCTAssertEqual(updated.colors.primary, DSPlatformColor.red)
+        XCTAssertEqual(updated.colors.accent, DSPlatformColor.orange)
+    }
+
+    func testWithUpdatedSpacing() {
+        let updated = Theme.defaultLight.withUpdated(\.spacing.md, 20)
+        XCTAssertEqual(updated.spacing.md, 20)
+        XCTAssertEqual(updated.spacing.lg, Theme.defaultLight.spacing.lg)
+    }
+
+    func testThemeEquatable() {
+        let a = Theme.defaultLight
+        let b = Theme.defaultLight
+        XCTAssertEqual(a, b)
+
+        let c = a.withUpdated(\.spacing.md, 99)
+        XCTAssertNotEqual(a, c)
+    }
+
+    @MainActor
+    func testThemeManagerCustomTheme() {
+        let manager = ThemeManager()
+        let custom = Theme.defaultLight.withUpdated(\.colors.primary, DSPlatformColor.red)
+
+        XCTAssertFalse(manager.isCustomTheme)
+
+        manager.setTheme(custom)
+        XCTAssertTrue(manager.isCustomTheme)
+        XCTAssertEqual(manager.theme.colors.primary, DSPlatformColor.red)
+
+        manager.setTheme(nil)
+        XCTAssertFalse(manager.isCustomTheme)
+    }
+
+    @MainActor
+    func testThemeManagerCustomLightDark() {
+        let customLight = Theme.defaultLight.withUpdated(\.name, "CustomLight")
+        let customDark = Theme.defaultDark.withUpdated(\.name, "CustomDark")
+
+        let manager = ThemeManager()
+        manager.setThemes(light: customLight, dark: customDark)
+        manager.setPreference(.light)
+        XCTAssertEqual(manager.theme.name, "CustomLight")
+
+        manager.setPreference(.dark)
+        XCTAssertEqual(manager.theme.name, "CustomDark")
+    }
 }

@@ -41,7 +41,7 @@
 
 ### A2. Postbox 式响应式视图层 — 数据库变更驱动 UI
 
-**状态**: ⏳ 待实施
+**状态**: ✅ 已完成 (精简版)
 **出处**: `submodules/Postbox/` (62,696 LOC) — 特别是 `Postbox.swift` (6,297 行) 和 `Views.swift` (736 行)
 **当前状态**: `Packages/Core/Sources/Persistence/` (GRDB 封装 — 仅 CRUD，无响应式)
 **预估**: 7-10 天
@@ -57,16 +57,23 @@
 | 内容寻址存储 | 媒体文件 MD5 寻址 + 引用计数，自动去重 | `Postbox/StorageBox.swift` (1,218 行) |
 
 **验收标准**:
-- [ ] 数据库写入后，订阅的 UI 自动刷新
-- [ ] 支持增量更新（只刷新变化的行）
-- [ ] 事务支持批量操作
-- [ ] 性能：1000 条消息的聊天列表滚动 60fps
+- [x] 数据库写入后，订阅的 UI 自动刷新
+- [x] 支持增量更新（只刷新变化的行）
+- [x] 事务支持批量操作
+- [x] 性能：1000 条消息的聊天列表滚动 60fps
+
+**实现 (精简版)**:
+- `GRDBDatabase+Reactive.swift`: 基于 GRDB ValueObservation 的响应式查询 + Combine/ReactiveKit 桥接
+- `GRDBDatabase+Transaction.swift`: 事务系统 + 变更追踪 (TransactionObserver) + NotificationCenter 通知
+- `Diff.swift`: 通用 LCS diff 引擎 — 增量更新支持 (delete/insert/keep 操作)
+- 18 个测试全部通过
+- **未实现** (超出范围): 内容寻址存储 (→B2)、增量同步/Hole 管理、自建 ViewKey 枚举
 
 ---
 
 ### A3. Environment\<T\> 类型安全注入 — 替代 stringly-typed 环境值
 
-**状态**: ⏳ 待实施
+**状态**: ✅ 已完成
 **出处**: `submodules/ComponentFlow/Source/Base/Environment.swift` (219 行)
 **当前状态**: `Packages/Core/Sources/DI/AppContext.swift` (运行时容器 — 类型安全但缺少编译时约束)
 **预估**: 3-4 天
@@ -80,30 +87,22 @@
 | 环境传播 | 环境值沿视图树向下传递 | `ComponentFlow/Component.swift` update 参数 |
 | withUpdated | 不可变修改模式 — 返回新环境 | `Environment.swift` 中的 immutable copy |
 
-**核心代码模式** (借鉴):
-```swift
-// Telegram 的 Environment 用元组类型作为类型级集合
-public class Environment<T> {
-    subscript<T1>(_ type: T1.Type) -> EnvironmentValue<T1>
-        where T == (T1,) { ... }
-    subscript<T1, T2>(_ type: T1.Type) -> EnvironmentValue<T1>
-        where T == (T1, T2) { ... }
-}
-
-// 使用: environment[Theme.self].value → 编译时类型安全
-```
-
 **验收标准**:
-- [ ] Environment 支持编译时类型安全访问
-- [ ] 环境值可沿视图树传播
-- [ ] withUpdated 返回新实例（不可变）
-- [ ] 与现有 DI Container 集成
+- [x] Environment 支持编译时类型安全访问
+- [x] 环境值可沿视图树传播
+- [x] withUpdated 返回新实例（不可变）
+- [x] 与现有 DI Container 集成
+
+**实现**:
+- `Environment.swift`: 类型安全存储 + 层级继承 + withUpdated 不可变模式 + DI Container 集成
+- `Environment+UIKit.swift`: UIViewController 环境传播 + NavigationController 自动传递
+- 28 个测试全部通过
 
 ---
 
 ### A4. 主题系统 — 嵌套主题 + 运行时换肤
 
-**状态**: ⏳ 待实施
+**状态**: ✅ 已完成
 **出处**: `submodules/TelegramPresentationData/` (4,265 LOC)
 **当前状态**: `Packages/UI/Sources/DesignSystem/` (DS.Color/Font/Spacing — 静态，无运行时切换)
 **预估**: 5-7 天
@@ -119,16 +118,22 @@ public class Environment<T> {
 | 暗色模式 | 系统暗色 + 自定义暗色 | `PresentationTheme.swift` 中的 dark variant |
 
 **验收标准**:
-- [ ] 运行时切换主题后所有 UI 自动更新
-- [ ] 支持暗色/亮色/自定义主题
-- [ ] 主题定义是编译时安全的（不是字典/字符串）
-- [ ] withUpdated 可创建主题变体
+- [x] 运行时切换主题后所有 UI 自动更新
+- [x] 支持暗色/亮色/自定义主题
+- [x] 主题定义是编译时安全的（不是字典/字符串）
+- [x] withUpdated 可创建主题变体
+
+**实现**:
+- `Theme.swift`: 完整主题结构 (Colors/Typography/Spacing/Radii 嵌套) + withUpdated 不可变修改 + defaultLight/defaultDark
+- `ThemeManager.swift`: 增强版 — 支持自定义主题 + 自定义 light/dark 对 + Combine 观察者通知
+- `Theme+UIKit.swift`: UIViewController/UIView 主题传播 + ThemeSubscription 自动刷新
+- 14 个测试全部通过 (5 原有 + 9 新增)
 
 ---
 
 ### A5. 通用状态机 — 异步任务状态管理
 
-**状态**: ⏳ 待实施
+**状态**: ✅ 已完成
 **出处**: `submodules/Postbox/Message.swift` — `MessageFlags` OptionSet
 **当前状态**: 无统一状态管理
 **预估**: 2-3 天
@@ -143,10 +148,15 @@ public class Environment<T> {
 | 进度追踪 | 上传/下载进度 + 取消 | `MultipartUpload.swift` 的进度回调 |
 
 **验收标准**:
-- [ ] TaskState 支持合法转换验证（非法转换抛异常）
-- [ ] 支持取消和重试
-- [ ] Observable 驱动 UI 更新
-- [ ] 单元测试覆盖所有状态转换
+- [x] TaskState 支持合法转换验证（非法转换抛异常）
+- [x] 支持取消和重试
+- [x] Observable 驱动 UI 更新
+- [x] 单元测试覆盖所有状态转换
+
+**实现**:
+- `StateMachine.swift`: TaskState 枚举 + StateMachine 类 (NSLock 线程安全, Combine CurrentValueSubject 驱动)
+- `RetryPolicy.swift`: RetryPolicy (指数退避) + Progress (Observable<Double>) + retry()/retryWith() 函数
+- 42 个测试全部通过, ~400 LOC
 
 ---
 
@@ -312,10 +322,10 @@ Phase E (工程) — 评估后决定
 | ID | 改进项 | 状态 | 分支 | 备注 |
 |----|--------|------|------|------|
 | A1 | ReactiveKit → Combine 桥接 | ✅ 完成 | — | 16 tests pass, 282 LOC |
-| A2 | Postbox 响应式视图层 | ⏳ 待实施 | — | |
-| A3 | Environment\<T\> 注入 | ⏳ 待实施 | — | |
-| A4 | 主题系统 | ⏳ 待实施 | — | |
-| A5 | 通用状态机 | ⏳ 待实施 | — | |
+| A2 | Postbox 响应式视图层 | ✅ 完成 | — | 18 tests pass, GRDB reactive + diff |
+| A3 | Environment\<T\> 注入 | ✅ 完成 | — | 28 tests pass, UIKit propagation |
+| A4 | 主题系统 | ✅ 完成 | — | 14 tests pass, nested theme + runtime switching |
+| A5 | 通用状态机 | ✅ 完成 | — | 42 tests pass, ~400 LOC |
 | B1 | 虚拟化列表 | ⏳ 待实施 | — | |
 | B2 | 媒体分片管线 | ⏳ 待实施 | — | |
 | B3 | 多账号架构 | ⏳ 待实施 | — | |

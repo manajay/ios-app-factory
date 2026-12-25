@@ -3,7 +3,8 @@ import GRDB
 
 /// GRDB-backed SQLite implementation of ``Database``.
 public final class GRDBDatabase: Database, @unchecked Sendable {
-    private let queue: DatabaseQueue
+    /// The underlying GRDB queue. Exposed for reactive extensions.
+    let queue: DatabaseQueue
 
     /// Opens or creates a SQLite database at `path`.
     public init(path: String) throws {
