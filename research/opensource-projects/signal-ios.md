@@ -41,9 +41,28 @@
 - Sealed Sender 机制
 - 内置审查规避（censorship circumvention）
 
+**深度安全分析**: 详见 `docs/security-capability-design.md`
+
+| 安全领域 | 实现方式 | 借鉴价值 |
+|---------|---------|---------|
+| 数据库加密 | SQLCipher + 48字节随机Key (无KDF) → Keychain | ⭐⭐⭐ 分层加密 |
+| 附件加密 | AES-256-CBC + HMAC-SHA256, 每文件64字节独立密钥 | ⭐⭐⭐ 层叠防御 |
+| TLS | SecTrustSetAnchorCertificates 信任锚替换 + SPKI拒绝名单 | ⭐⭐⭐ 优于传统pinning |
+| 防截屏 | iOS 27+ UITextField.isSecureTextEntry hack | ⭐⭐⭐ 巧妙利用系统机制 |
+| 启动安全 | ReadyFlag 线程安全回调队列 + 严格初始化顺序 | ⭐⭐⭐ 防watchdog kill |
+| 输入净化 | StringSanitizer (grapheme cluster ≤ 16) | ⭐⭐ 防zalgo攻击 |
+| 生物识别 | LAContext + 禁用复用 (reuseDuration=0) | ⭐⭐ 安全实践 |
+| 密钥管理 | 48字节随机数, AfterFirstUnlockThisDeviceOnly | ⭐⭐ 简单有效 |
+| 域名前置 | Google/Fastly CDN 域名前置 (审查规避) | ⭐ 特殊场景 |
+| 越狱检测 | ❌ 不做 | — Signal 策略选择 |
+| 安全键盘 | ❌ 不做 (用系统安全输入) | — Signal 策略选择 |
+| 反调试 | ❌ 不做 | — Signal 策略选择 |
+
 ### 🚀 启动生命周期管理
 - `AppReadiness` 机制
 - 延迟加载分散启动负载，避免启动卡顿
+- ReadyFlag: 线程安全一次性回调队列, 25ms 异步间隔防watchdog
+- 严格安全初始化顺序: Keychain → 传输清理 → DB密钥 → DB打开 → Schema迁移 → 服务构建
 
 ### 🔗 协议边界清晰
 - `NetworkManagerProtocol`

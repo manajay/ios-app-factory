@@ -329,11 +329,11 @@ Phase E (工程) — 评估后决定
   C1. TL Schema 代码生成
   C2. Bazel 规则评估 — ✅ 已评估 (不推荐迁移)
 
-Phase F (安全 — 银行方向) — 新增
-  F1. SecurityKit (SSL Pinning + 越狱检测 + 设备指纹)
-  F2. SecureInput (安全键盘 + 截屏防护)
-  F3. CryptoKit (请求签名 + 国密)
-  F4. FormKit (动态表单 + 验证)
+Phase F (安全 — 银行+Signal方向) — 新增
+  F1. SecurityKit 核心 (ReadyFlag + Crypto + Keychain + SQLCipher + SSLPinning) — Signal
+  F2. SecurityKit 扩展 (BiometricAuth + ScreenLock + ScreenshotBlocker + InputSanitizer) — Signal
+  F3. SecurityKit 银行模块 (SecurityKeyboard + RequestSigner + DeviceFingerprint + JailbreakDetector) — 银行
+  F4. FormKit (动态表单 + 验证引擎) — 银行
 
 Phase G (媒体 — 抖音方向) — 新增
   G1. WebSocketKit (长连接 + 自动重连)
@@ -369,10 +369,10 @@ Phase H (App 模板) — 新增
 | B5 | 异步渲染管线 | ✅ 完成 | — | RenderSpec + AsyncRenderer + TextLayoutEngine, 15+ tests |
 | C1 | TL Schema 代码生成 | ⏭️ 不适用 | — | 需特定后端协议，不适合 App 工厂通用场景 |
 | C2 | Bazel 规则评估 | ✅ 已评估 | — | 不推荐迁移：62 targets / 23K LOC / 增量<1s，远低于阈值 |
-| F1 | SecurityKit | 📋 待实施 | — | SSL Pinning + 越狱检测 + 设备指纹 |
-| F2 | SecureInput | 📋 待实施 | — | 安全键盘 + 截屏防护 |
-| F3 | CryptoKit | 📋 待实施 | — | 请求签名 + 国密 SM2/SM3/SM4 |
-| F4 | FormKit | 📋 待实施 | — | 动态表单 + 验证规则 |
+| F1 | SecurityKit 核心 | 📋 待实施 | — | ReadyFlag + Crypto + SQLCipher + SSLPinning (Signal) |
+| F2 | SecurityKit 扩展 | 📋 待实施 | — | BiometricAuth + ScreenLock + ScreenshotBlocker (Signal) |
+| F3 | SecurityKit 银行模块 | 📋 待实施 | — | SecurityKeyboard + RequestSigner + DeviceFingerprint (银行) |
+| F4 | FormKit | 📋 待实施 | — | 动态表单 + 验证引擎 (银行) |
 | G1 | WebSocketKit | 📋 待实施 | — | 长连接 + 自动重连 + 心跳 |
 | G2 | VideoRecorder | 📋 待实施 | — | 相机采集 + 分段录制 |
 | G3 | VideoEditor | 📋 待实施 | — | 剪辑 + 转场 + 滤镜 |
