@@ -284,10 +284,10 @@
 
 ### C2. 自定义 Bazel 规则评估
 
-**状态**: 📋 评估中
+**状态**: ✅ 已评估 — 不推荐迁移
 **出处**: `build-system/` — 911 个 BUILD 文件
 **说明**: 对于 33+ 个 Package 的项目，SPM 可能成为编译瓶颈。评估 Bazel 的增量编译收益。
-**预估**: 评估 1 周
+**结论**: 62 targets / 23K LOC / clean build 66s / 增量 <1s → 远未达到迁移阈值。详见 `docs/bazel-evaluation.md`
 
 ---
 
@@ -351,4 +351,4 @@ Phase E (工程) — 评估后决定
 | B4 | Extension 共享层 | ✅ 完成 | — | SharedContainer + WidgetData Codable, 19 tests pass |
 | B5 | 异步渲染管线 | ✅ 完成 | — | RenderSpec + AsyncRenderer + TextLayoutEngine, 15+ tests |
 | C1 | TL Schema 代码生成 | 📋 评估中 | — | |
-| C2 | Bazel 规则评估 | 📋 评估中 | — | |
+| C2 | Bazel 规则评估 | ✅ 已评估 | — | 不推荐迁移：62 targets / 23K LOC / 增量<1s，远低于阈值 |
