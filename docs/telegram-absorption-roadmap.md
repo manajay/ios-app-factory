@@ -377,6 +377,6 @@ Phase H (App 模板) — 新增
 | G2 | VideoRecorder | ✅ 完成 | — | 相机采集 + 分段录制, 15 tests |
 | G3 | VideoPreloader | ✅ 完成 | — | 预加载策略 + 缓存协调, 34 tests |
 | G4 | ShareKit | ✅ 完成 | — | 社交平台分享, 29 tests |
-| G5 | BeautyFilter | ✅ 完成 | — | 美颜 + LUT 滤镜 (Metal) |
+| G5 | BeautyFilter | ✅ 完成 | — | 美颜 + LUT 滤镜 (CoreImage), 38 tests |
 | H1 | BankingApp 模板 | 📋 待实施 | — | 银行方向参考实现 |
 | H2 | ShortVideoApp 模板 | 📋 待实施 | — | 抖音方向参考实现 |

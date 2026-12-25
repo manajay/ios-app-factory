@@ -16,7 +16,8 @@ let package = Package(
         .library(name: "PlaybackSync", targets: ["PlaybackSync"]),
         .library(name: "ColorManagement", targets: ["ColorManagement"]),
         .library(name: "VideoRecorder", targets: ["VideoRecorder"]),
-        .library(name: "VideoPreloader", targets: ["VideoPreloader"])
+        .library(name: "VideoPreloader", targets: ["VideoPreloader"]),
+        .library(name: "BeautyFilter", targets: ["BeautyFilter"])
     ],
     dependencies: [
         .package(path: "../Core")
@@ -143,6 +144,18 @@ let package = Package(
             name: "VideoPreloaderTests",
             dependencies: ["VideoPreloader"],
             path: "Tests/VideoPreloaderTests"
+        ),
+
+        // MARK: - BeautyFilter (Metal-based image processing)
+        .target(
+            name: "BeautyFilter",
+            dependencies: [],
+            path: "Sources/BeautyFilter"
+        ),
+        .testTarget(
+            name: "BeautyFilterTests",
+            dependencies: ["BeautyFilter"],
+            path: "Tests/BeautyFilterTests"
         )
     ]
 )
