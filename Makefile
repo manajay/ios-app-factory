@@ -1,4 +1,4 @@
-.PHONY: setup generate build test lint archive clean help
+.PHONY: setup generate build test lint lint-deps lint-deps-json archive clean help
 .PHONY: build-telegram build-banking build-video build-all
 .PHONY: test-core test-ui test-media test-all
 .PHONY: archive-telegram archive-banking archive-video
@@ -33,6 +33,7 @@ help:
 	@echo ""
 	@echo "Other:"
 	@echo "  make lint            - Run SwiftLint"
+	@echo "  make lint-deps       - Check dependency rules"
 	@echo "  make clean           - Clean all build artifacts"
 	@echo ""
 
@@ -125,6 +126,13 @@ lint:
 
 lint-fix:
 	swiftlint lint --fix
+
+lint-deps:
+	@echo "Checking dependency rules..."
+	@python3 scripts/lint-deps.py
+
+lint-deps-json:
+	@python3 scripts/lint-deps.py --json
 
 # ─── Clean ────────────────────────────────────────────────────────
 
