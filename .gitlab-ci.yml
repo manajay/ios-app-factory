@@ -89,6 +89,23 @@ lint:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"'
 
+# Dependency lint stage
+lint-deps:
+  stage: lint
+  tags:
+    - ios
+    - macos
+  script:
+    - echo "Checking dependency rules..."
+    - python3 scripts/lint-deps.py
+    - echo "Dependency check complete"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"'
+    - changes:
+        - Packages/*/Package.swift
+        - Packages/*/Sources/**/*.swift
+
 # Archive stage (only on tags or manual trigger)
 archive:
   stage: archive
