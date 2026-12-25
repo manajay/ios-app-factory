@@ -370,7 +370,7 @@ Phase H (App 模板) — 新增
 | C1 | TL Schema 代码生成 | ⏭️ 不适用 | — | 需特定后端协议，不适合 App 工厂通用场景 |
 | C2 | Bazel 规则评估 | ✅ 已评估 | — | 不推荐迁移：62 targets / 23K LOC / 增量<1s，远低于阈值 |
 | F1 | SecurityKit 核心 | ✅ 完成 | — | ReadyFlag + CryptoProvider + KeychainManager + SSLPinning + EncryptedFileStore + SecurityBootstrapper, 50 tests |
-| F2 | SecurityKit 扩展 | 📋 待实施 | — | BiometricAuth + ScreenLock + ScreenshotBlocker (Signal) |
+| F2 | SecurityKit 扩展 | ✅ 完成 | — | BiometricAuth + ScreenLock + ScreenshotBlocker + StringSanitizer + SecureTextField, 13 tests |
 | F3 | SecurityKit 银行模块 | 📋 待实施 | — | SecurityKeyboard + RequestSigner + DeviceFingerprint (银行) |
 | F4 | FormKit | 📋 待实施 | — | 动态表单 + 验证引擎 (银行) |
 | G1 | WebSocketKit | 📋 待实施 | — | 长连接 + 自动重连 + 心跳 |
