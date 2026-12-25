@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import SecurityKit
 
 /// Login view model — handles biometric auth and password verification.
 ///

@@ -34,81 +34,133 @@ packages:
   Debug:
     path: Packages/Debug
 
-# Development target for testing packages together
+# Reference app targets
 targets:
-  AppFactory:
-    type: framework
+  Telegram:
+    type: application
     platform: iOS
     sources:
-      - path: Apps/App
+      - path: Apps/Telegram/Sources
+      - path: Apps/Telegram/Resources/Assets.xcassets
+    resources:
+      - path: Apps/Telegram/Resources
     dependencies:
-      # Core
+      - package: Core
+        product: DI
+      - package: Core
+        product: MessageBus
+      - package: Core
+        product: ReactiveKit
       - package: Core
         product: Networking
       - package: Core
         product: Persistence
       - package: Core
-        product: AppFactoryLogging
-      - package: Core
-        product: FileSystem
-      - package: Core
         product: Keychain
       - package: Core
-        product: Analytics
+        product: SecurityKit
+      - package: Core
+        product: WebSocketKit
+      - package: UI
+        product: DesignSystem
+      - package: UI
+        product: Components
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.telegram"
+        PRODUCT_NAME: "Telegram"
+        INFOPLIST_FILE: "Apps/Telegram/Resources/Info.plist"
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_LAUNCHSCREEN_NAME: LaunchScreen
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+
+  BankingApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Apps/BankingApp/Sources
+      - path: Apps/BankingApp/Resources/Assets.xcassets
+    resources:
+      - path: Apps/BankingApp/Resources
+    dependencies:
       - package: Core
         product: DI
       - package: Core
-        product: CrashReporter
+        product: ReactiveKit
       - package: Core
-        product: AppState
+        product: Networking
       - package: Core
-        product: ResourceLoader
+        product: Persistence
+      - package: Core
+        product: Keychain
+      - package: Core
+        product: SecurityKit
+      - package: UI
+        product: DesignSystem
+      - package: UI
+        product: Components
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.banking"
+        PRODUCT_NAME: "BankingApp"
+        INFOPLIST_FILE: "Apps/BankingApp/Resources/Info.plist"
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_LAUNCHSCREEN_NAME: LaunchScreen
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+
+  ShortVideoApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Apps/ShortVideoApp/Sources
+      - path: Apps/ShortVideoApp/Resources/Assets.xcassets
+    resources:
+      - path: Apps/ShortVideoApp/Resources
+    dependencies:
+      - package: Core
+        product: DI
       - package: Core
         product: ReactiveKit
       - package: Core
-        product: MessageBus
-      - package: Core
-        product: AOPKit
-      - package: Core
-        product: LaunchKit
-      # UI
+        product: WebSocketKit
       - package: UI
         product: DesignSystem
       - package: UI
         product: Components
       - package: UI
-        product: ImageLoader
+        product: SwipeKit
       - package: UI
-        product: Router
-      - package: UI
-        product: LayoutKit
-      - package: UI
-        product: AnimationKit
-      - package: UI
-        product: RichTextKit
-      # Media
+        product: ShareKit
       - package: Media
         product: VideoPlayer
       - package: Media
         product: VideoPlayerBackend
       - package: Media
-        product: PlaybackProgress
+        product: VideoRecorder
       - package: Media
-        product: SmartBackendFactory
+        product: VideoPreloader
       - package: Media
-        product: VideoCache
-      - package: Media
-        product: PlaybackSync
-      - package: Media
-        product: ColorManagement
-      # Debug (iOS only)
-      - package: Debug
-        product: DebugPanel
-      - package: Debug
-        product: NetworkInspector
-      - package: Debug
-        product: PerformanceMonitor
+        product: BeautyFilter
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.dev"
-        PRODUCT_NAME: "AppFactory"
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.shortvideo"
+        PRODUCT_NAME: "ShortVideoApp"
+        INFOPLIST_FILE: "Apps/ShortVideoApp/Resources/Info.plist"
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_LAUNCHSCREEN_NAME: LaunchScreen
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+
+# Asset catalog configuration
+assetCatalogs:
+  - path: Apps/Telegram/Resources/Assets.xcassets
+  - path: Apps/BankingApp/Resources/Assets.xcassets
+  - path: Apps/ShortVideoApp/Resources/Assets.xcassets

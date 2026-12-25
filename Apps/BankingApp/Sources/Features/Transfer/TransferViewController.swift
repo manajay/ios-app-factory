@@ -101,7 +101,7 @@ final class TransferViewController: UIViewController {
         let textField = UITextField()
         textField.placeholder = field.placeholder
         textField.borderStyle = .roundedRect
-        textField.tag = field.hashValue
+        textField.tag = field.id.hashValue
         textField.heightAnchor.constraint(equalToConstant: 44).isActive = true
 
         // For amount field, use SecurityKeyboard instead of system keyboard

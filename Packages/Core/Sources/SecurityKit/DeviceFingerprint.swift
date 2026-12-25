@@ -92,7 +92,7 @@ public struct DeviceFingerprint {
 
     private static var screenScaleString: String {
         #if canImport(UIKit)
-        return String(UIScreen.main.scale)
+        return "\(UIScreen.main.scale)"
         #else
         return "2.0"
         #endif

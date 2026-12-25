@@ -12,7 +12,6 @@ import WebSocketKit
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
-    var window: UIWindow?
     private let context = AppContext.shared
 
     func application(
@@ -21,9 +20,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> Bool {
 
         registerServices()
-        setupRootUI()
 
         return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
     }
 
     // MARK: - Services
@@ -41,26 +45,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Share service — social platform integration
         let shareService = ShareService()
         context.registerSingleton(ShareService.self, instance: shareService)
-    }
-
-    // MARK: - Root UI
-
-    private func setupRootUI() {
-        window = UIWindow(frame: UIScreen.main.bounds)
-
-        let tabBar = UITabBarController()
-        tabBar.viewControllers = [
-            UINavigationController(rootViewController: FeedViewController()),
-            UINavigationController(rootViewController: RecordViewController()),
-            UINavigationController(rootViewController: ProfileViewController()),
-        ]
-
-        tabBar.tabBar.items?[0].title = "Feed"
-        tabBar.tabBar.items?[1].title = "Record"
-        tabBar.tabBar.items?[2].title = "Profile"
-
-        window?.rootViewController = tabBar
-        window?.makeKeyAndVisible()
     }
 }
 #endif

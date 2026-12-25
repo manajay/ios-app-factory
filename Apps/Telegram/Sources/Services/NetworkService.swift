@@ -1,5 +1,7 @@
 import Foundation
+import Combine
 import Networking
+import SecurityKit
 import WebSocketKit
 
 /// Network service — demonstrates SSLPinningDelegate (F1) and WebSocketClient (G1).
@@ -11,6 +13,7 @@ final class NetworkService {
 
     private let session: URLSession
     private let webSocket: WebSocketClient
+    private var webSocketCancellables = Set<AnyCancellable>()
 
     init() {
         // SSL pinning — load bundled CA certificates (F1).
@@ -56,14 +59,19 @@ final class NetworkService {
 
     /// Connect the WebSocket for real-time updates.
     func connectWebSocket(onMessage: @escaping (String) -> Void) {
-        webSocket.onMessage = { message in
-            onMessage(message)
-        }
+        webSocket.messagePublisher
+            .sink { message in
+                if case .text(let text) = message {
+                    onMessage(text)
+                }
+            }
+            .store(in: &webSocketCancellables)
         webSocket.connect()
     }
 
     /// Disconnect the WebSocket.
     func disconnectWebSocket() {
+        webSocketCancellables.removeAll()
         webSocket.disconnect()
     }
 

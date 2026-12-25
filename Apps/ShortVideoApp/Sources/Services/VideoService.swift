@@ -18,7 +18,7 @@ final class VideoService {
     let preloader: VideoPreloader
 
     /// In-memory player controllers for reuse across cells.
-    private var playerControllers: [String: DefaultVideoPlayerController] = []
+    private var playerControllers: [String: DefaultVideoPlayerController] = [:]
 
     init() {
         let cacheDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -72,7 +72,7 @@ final class VideoService {
 
     /// Release a player controller when cell scrolls off screen.
     func releasePlayer(for videoID: String) {
-        playerControllers[videoID]?.pause()
+        playerControllers[videoID]?.stop()
         playerControllers.removeValue(forKey: videoID)
     }
 }

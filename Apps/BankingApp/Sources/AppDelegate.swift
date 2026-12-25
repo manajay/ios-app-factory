@@ -15,7 +15,6 @@ import ReactiveKit
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
-    var window: UIWindow?
     private let bootstrapper = SecurityBootstrapper()
     private let context = AppContext.shared
 
@@ -38,14 +37,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // --- Register services ---
         registerServices()
 
-        // --- Root UI ---
-        window = UIWindow(frame: UIScreen.main.bounds)
-        let loginVC = LoginViewController()
-        let nav = UINavigationController(rootViewController: loginVC)
-        window?.rootViewController = nav
-        window?.makeKeyAndVisible()
-
         return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
     }
 
     // MARK: - Bootstrap Steps

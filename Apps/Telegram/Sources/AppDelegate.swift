@@ -20,7 +20,6 @@ import DesignSystem
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
-    var window: UIWindow?
     private let appContext = AppContext.shared
 
     func application(
@@ -32,20 +31,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         registerServices()
 
         // 2. Configure default theme.
-        ThemeManager.shared.apply(theme: .light)
+        ThemeManager.shared.setPreference(.light)
 
         // 3. Publish app-launched event on the message bus.
-        MessageBus.shared.publish(AppEvent.launched)
+        Task { await MessageBus.shared.publish(AppEvent.launched) }
 
-        // 4. Root UI — tab bar with Chats / Contacts / Settings.
-        window = UIWindow(frame: UIScreen.main.bounds)
-        window?.rootViewController = makeRootTabBar()
-        window?.makeKeyAndVisible()
-
-        // 5. Kick off background sync.
+        // 4. Kick off background sync.
         try? appContext.service(SyncService.self).start()
 
         return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
     }
 
     // MARK: - Service Registration
@@ -66,23 +66,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // ChatViewModel — shared across the chat list + detail.
         let chatVM = ChatViewModel(network: network, sync: sync)
         appContext.registerSingleton(ChatViewModel.self, instance: chatVM)
-    }
-
-    // MARK: - Root UI
-
-    private func makeRootTabBar() -> UITabBarController {
-        let chats = UINavigationController(rootViewController: ChatListViewController())
-        chats.tabBarItem = UITabBarItem(title: "Chats", image: UIImage(systemName: "bubble.left.and.bubble.right"), tag: 0)
-
-        let contacts = UINavigationController(rootViewController: ContactsViewController())
-        contacts.tabBarItem = UITabBarItem(title: "Contacts", image: UIImage(systemName: "person.2"), tag: 1)
-
-        let settings = UINavigationController(rootViewController: SettingsViewController())
-        settings.tabBarItem = UITabBarItem(title: "Settings", image: UIImage(systemName: "gear"), tag: 2)
-
-        let tabBar = UITabBarController()
-        tabBar.viewControllers = [chats, contacts, settings]
-        return tabBar
     }
 }
 #endif

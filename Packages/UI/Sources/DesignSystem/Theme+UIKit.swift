@@ -14,7 +14,7 @@ extension UIViewController {
 
     /// Override this to react to theme changes.
     /// Called automatically when the theme changes if `observesThemeChanges` is true.
-    @objc open func themeDidChange(_ theme: Theme) {
+    open func themeDidChange(_ theme: Theme) {
         // Subclasses override this
     }
 
@@ -64,6 +64,7 @@ extension UIView {
 public final class ThemeSubscription {
     private var cancellable: AnyCancellable?
 
+    @MainActor
     public init(owner: AnyObject, onChange: @escaping (Theme) -> Void) {
         cancellable = ThemeManager.shared.$theme
             .dropFirst() // skip initial value (already applied in viewDidLoad)

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 
 // MARK: - Social Share Provider Stubs
 // These are protocol-only implementations. Actual SDK integration requires

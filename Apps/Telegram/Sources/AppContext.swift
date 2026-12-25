@@ -1,5 +1,6 @@
 import Foundation
 import DI
+import MessageBus
 
 /// Account information propagated through the app via Environment<T>.
 ///
@@ -36,7 +37,7 @@ final class AppContext {
 
     /// Register a singleton instance.
     func registerSingleton<T>(_ type: T.Type, instance: T) {
-        Container.shared.register(type, factory: { instance })
+        Container.shared.register(type, factory: { _ in instance })
     }
 }
 
@@ -51,3 +52,5 @@ enum AppEvent {
     case didReceiveMessage(conversationId: String)
     case didLogout
 }
+
+extension AppEvent: Message {}

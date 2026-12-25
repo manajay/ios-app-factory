@@ -96,7 +96,7 @@ public final class TextLayoutEngine {
         constrainedTo constraint: CGSize
     ) -> TextLayoutResult {
         let boundingRect = attributedString.boundingRect(
-            with: CGSize(width: constraint.width, height: constraint.height > 0 ? constraint.height : .greatestFiniteValue),
+            with: CGSize(width: constraint.width, height: constraint.height > 0 ? constraint.height : .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
             context: nil
         )

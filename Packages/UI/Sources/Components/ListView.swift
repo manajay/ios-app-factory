@@ -312,7 +312,7 @@ private final class ListViewLayout: UICollectionViewFlowLayout {
             let items = cv.numberOfItems(inSection: section)
             for item in 0..<items {
                 let indexPath = IndexPath(item: item, section: section)
-                let size = delegate.collectionView(cv, layout: self, sizeForItemAt: indexPath)
+                guard let size = delegate.collectionView?(cv, layout: self, sizeForItemAt: indexPath) else { continue }
                 height += size.height
             }
         }

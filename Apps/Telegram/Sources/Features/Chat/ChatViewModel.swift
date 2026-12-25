@@ -20,27 +20,30 @@ struct ChatMessage: Identifiable, Equatable {
 }
 
 final class ChatViewModel {
-    let conversations = Property<[Conversation]>([])
-    let messages = Property<[ChatMessage]>([])
-    let activeConversationId = Property<String?>(nil)
-    let searchQuery = Property<String>("")
+    let conversations = Observable<[Conversation]>([])
+    let messages = Observable<[ChatMessage]>([])
+    let activeConversationId = Observable<String?>(nil)
+    let searchQuery = Observable<String>("")
 
     private let network: NetworkService
     private let sync: SyncService
-    private var busToken: MessageBus.Token?
+    private var busDisposable: Disposable?
 
     init(network: NetworkService, sync: SyncService) {
         self.network = network
         self.sync = sync
 
-        busToken = MessageBus.shared.subscribe { [weak self] event in
-            guard case AppEvent.didReceiveMessage(let conversationId) = event else { return }
-            self?.reloadConversation(conversationId)
+        Task {
+            let disposable = await MessageBus.shared.subscribe(AppEvent.self) { [weak self] event in
+                guard case AppEvent.didReceiveMessage(let conversationId) = event else { return }
+                self?.reloadConversation(conversationId)
+            }
+            self.busDisposable = disposable
         }
     }
 
     deinit {
-        if let token = busToken { MessageBus.shared.unsubscribe(token) }
+        busDisposable?.dispose()
     }
 
     var filteredConversations: [Conversation] {
@@ -92,3 +95,11 @@ final class ChatViewModel {
         current.append(msg)
         messages.value = current
         Task { try? await network.sendMessage(text, to: conversationId) }
+    }
+
+    func reloadConversation(_ conversationId: String) {
+        if activeConversationId.value == conversationId {
+            openConversation(conversationId)
+        }
+    }
+}

@@ -135,7 +135,7 @@ public final class CopyToClipboardProvider: ShareProvider {
                 completion(.failed("Failed to create image from data"))
             }
         default:
-            completion(.contentNotSupported)
+            completion(.notSupported)
         }
         #else
         completion(.notSupported)

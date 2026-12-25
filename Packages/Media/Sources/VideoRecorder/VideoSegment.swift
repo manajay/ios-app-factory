@@ -59,6 +59,11 @@ public struct VideoSegmentCollection: Sendable {
         activeSegments.count
     }
 
+    /// Whether there are no active segments.
+    public var isEmpty: Bool {
+        count == 0
+    }
+
     public init(segments: [VideoSegment] = []) {
         self.segments = segments
     }

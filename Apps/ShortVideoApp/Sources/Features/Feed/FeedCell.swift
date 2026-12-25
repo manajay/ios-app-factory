@@ -49,16 +49,15 @@ final class FeedCell: UIView, SwipeContentCell {
 
     func onSwipeIn() {
         // Start playback when this cell becomes active
-        playerView?.controller.play()
+        playerView?.controller.togglePlayPause()
     }
 
     func onSwipeOut() {
         // Pause when swiping away
-        playerView?.controller.pause()
+        playerView?.controller.togglePlayPause()
     }
 
-    override func prepareForReuse() {
-        super.prepareForReuse()
+    func prepareForReuse() {
         playerView?.removeFromSuperview()
         playerView = nil
         overlayView?.removeFromSuperview()
