@@ -14,7 +14,8 @@ let package = Package(
         .library(name: "SmartBackendFactory", targets: ["SmartBackendFactory"]),
         .library(name: "VideoCache", targets: ["VideoCache"]),
         .library(name: "PlaybackSync", targets: ["PlaybackSync"]),
-        .library(name: "ColorManagement", targets: ["ColorManagement"])
+        .library(name: "ColorManagement", targets: ["ColorManagement"]),
+        .library(name: "VideoRecorder", targets: ["VideoRecorder"])
     ],
     dependencies: [
         .package(path: "../Core")
@@ -117,6 +118,18 @@ let package = Package(
             name: "ColorManagementTests",
             dependencies: ["ColorManagement"],
             path: "Tests/ColorManagementTests"
+        ),
+
+        // MARK: - VideoRecorder (camera capture + segment recording)
+        .target(
+            name: "VideoRecorder",
+            dependencies: [],
+            path: "Sources/VideoRecorder"
+        ),
+        .testTarget(
+            name: "VideoRecorderTests",
+            dependencies: ["VideoRecorder"],
+            path: "Tests/VideoRecorderTests"
         )
     ]
 )
