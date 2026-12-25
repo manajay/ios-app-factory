@@ -1,0 +1,114 @@
+name: AppFactory
+options:
+  bundleIdPrefix: com.appfactory
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: "Automatic"
+
+configs:
+  Debug:
+    DEBUG_INFORMATION_FORMAT: "dwarf-with-dsym"
+    SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG"
+  Release:
+    DEBUG_INFORMATION_FORMAT: "dwarf-with-dsym"
+    SWIFT_OPTIMIZATION_LEVEL: "-O"
+    SWIFT_COMPILATION_MODE: "wholemodule"
+
+# Local packages
+packages:
+  Core:
+    path: Packages/Core
+  UI:
+    path: Packages/UI
+  Media:
+    path: Packages/Media
+  Debug:
+    path: Packages/Debug
+
+# Development target for testing packages together
+targets:
+  AppFactory:
+    type: framework
+    platform: iOS
+    sources:
+      - path: Apps/App
+    dependencies:
+      # Core
+      - package: Core
+        product: Networking
+      - package: Core
+        product: Persistence
+      - package: Core
+        product: AppFactoryLogging
+      - package: Core
+        product: FileSystem
+      - package: Core
+        product: Keychain
+      - package: Core
+        product: Analytics
+      - package: Core
+        product: DI
+      - package: Core
+        product: CrashReporter
+      - package: Core
+        product: AppState
+      - package: Core
+        product: ResourceLoader
+      - package: Core
+        product: ReactiveKit
+      - package: Core
+        product: MessageBus
+      - package: Core
+        product: AOPKit
+      - package: Core
+        product: LaunchKit
+      # UI
+      - package: UI
+        product: DesignSystem
+      - package: UI
+        product: Components
+      - package: UI
+        product: ImageLoader
+      - package: UI
+        product: Router
+      - package: UI
+        product: LayoutKit
+      - package: UI
+        product: AnimationKit
+      - package: UI
+        product: RichTextKit
+      # Media
+      - package: Media
+        product: VideoPlayer
+      - package: Media
+        product: VideoPlayerBackend
+      - package: Media
+        product: PlaybackProgress
+      - package: Media
+        product: SmartBackendFactory
+      - package: Media
+        product: VideoCache
+      - package: Media
+        product: PlaybackSync
+      - package: Media
+        product: ColorManagement
+      # Debug (iOS only)
+      - package: Debug
+        product: DebugPanel
+      - package: Debug
+        product: NetworkInspector
+      - package: Debug
+        product: PerformanceMonitor
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.dev"
+        PRODUCT_NAME: "AppFactory"
