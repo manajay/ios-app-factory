@@ -1,0 +1,67 @@
+name: ShortVideoApp
+options:
+  bundleIdPrefix: com.appfactory.shortvideo
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+packages:
+  Core:
+    path: "../../Packages/Core"
+  UI:
+    path: "../../Packages/UI"
+  Media:
+    path: "../../Packages/Media"
+
+targets:
+  ShortVideoApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.shortvideo"
+        INFOPLIST_FILE: "Resources/Info.plist"
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Access photos for video sharing"
+        INFOPLIST_KEY_NSCameraUsageDescription: "Access camera for video recording"
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Access microphone for video recording"
+    dependencies:
+      # Core — realtime + networking
+      - package: Core
+        product: DI                  # AppContext service locator
+      - package: Core
+        product: Networking          # API calls
+      - package: Core
+        product: ReactiveKit         # Observable bindings
+      - package: Core
+        product: WebSocketKit        # Real-time notifications
+      # UI — short video interface
+      - package: UI
+        product: DesignSystem        # Theme
+      - package: UI
+        product: SwipeKit            # Vertical feed (TikTok-style)
+      - package: UI
+        product: ShareKit            # Social platform sharing
+      - package: UI
+        product: ImageLoader         # Thumbnail loading
+      # Media — video pipeline
+      - package: Media
+        product: VideoPlayer         # Playback
+      - package: Media
+        product: VideoPlayerBackend   # AVPlayer backend
+      - package: Media
+        product: PlaybackProgress    # Progress tracking
+      - package: Media
+        product: VideoRecorder       # Camera capture + segment recording
+      - package: Media
+        product: VideoPreloader      # Preload strategy + priority queue
+      - package: Media
+        product: BeautyFilter        # Beauty + LUT filters
+      - package: Media
+        product: VideoCache          # ChunkedDownloader + ContentAddressedStore

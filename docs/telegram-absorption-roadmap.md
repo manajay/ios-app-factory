@@ -343,8 +343,8 @@ Phase G (媒体 — 抖音方向) — 新增
   G5. BeautyFilter (美颜 + LUT 滤镜)
 
 Phase H (App 模板) — 新增
-  H1. BankingApp 模板
-  H2. ShortVideoApp 模板
+  H1. BankingApp 模板 — ✅ 完成
+  H2. ShortVideoApp 模板 — ✅ 完成
 ```
 
 **并行执行策略**: A1 和 A5 可并行；A3 依赖 A1；B 依赖 A1+A2；C 独立。
@@ -378,5 +378,5 @@ Phase H (App 模板) — 新增
 | G3 | VideoPreloader | ✅ 完成 | — | 预加载策略 + 缓存协调, 34 tests |
 | G4 | ShareKit | ✅ 完成 | — | 社交平台分享, 29 tests |
 | G5 | BeautyFilter | ✅ 完成 | — | 美颜 + LUT 滤镜 (CoreImage), 38 tests |
-| H1 | BankingApp 模板 | 📋 待实施 | — | 银行方向参考实现 |
-| H2 | ShortVideoApp 模板 | 📋 待实施 | — | 抖音方向参考实现 |
+| H1 | BankingApp 模板 | ✅ 完成 | — | 安全优先：SecurityBootstrapper + SSLPinning + BiometricAuth + FormKit + SecurityKeyboard, 13 files |
+| H2 | ShortVideoApp 模板 | ✅ 完成 | — | 媒体实时：SwipeKit + VideoPlayer + VideoRecorder + BeautyFilter + WebSocketKit + ShareKit, 13 files |
