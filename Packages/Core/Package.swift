@@ -191,12 +191,12 @@ let package = Package(
         ),
         .target(
             name: "SecurityKit",
-            dependencies: ["Keychain"],
+            dependencies: ["Keychain", "Networking"],
             path: "Sources/SecurityKit"
         ),
         .testTarget(
             name: "SecurityKitTests",
-            dependencies: ["SecurityKit"],
+            dependencies: ["SecurityKit", "Networking"],
             path: "Tests/SecurityKitTests"
         )
     ]
