@@ -1,0 +1,472 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02816CE6DDCC1AFCB593286B /* AppContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82E7076EDAECCE1589C78E2C /* AppContext.swift */; };
+		04603CB9FD973A3CB248DB12 /* RichTextKit in Frameworks */ = {isa = PBXBuildFile; productRef = B3F78FDE248CA689520DE6D6 /* RichTextKit */; };
+		0FE6497E64997956EACBE90B /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = 7F03CF0620E39D1BA5ED3E73 /* Persistence */; };
+		19CEF818F0C488DA2F29C477 /* MessageBus in Frameworks */ = {isa = PBXBuildFile; productRef = 004B093BFAAD6B926C2569F3 /* MessageBus */; };
+		2F710A8DFC74A33026203851 /* ContactsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F98EB65F554D2BBC26A24984 /* ContactsViewController.swift */; };
+		34CB8CE2BD62FA293046C0A8 /* Networking in Frameworks */ = {isa = PBXBuildFile; productRef = 25C05A71DE2F5B0D2CC48FE0 /* Networking */; };
+		4BB760F30A00373523C7A1FE /* SyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372E9F8B6AE3D73CB2F0F27D /* SyncService.swift */; };
+		55778A2CA2C8BEDC1779E4BB /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD56CEBC2480554D4C30677 /* SettingsViewController.swift */; };
+		680768DAAE48730FDE40D806 /* ChatListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4302A2FAC8365FE98853EA56 /* ChatListViewController.swift */; };
+		76ABC58AC9C803ADADB95E86 /* Components in Frameworks */ = {isa = PBXBuildFile; productRef = 27010E43B7FF603BB1C11457 /* Components */; };
+		8405F68509E18DD23A0C986B /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8F836586713528B1A1B3221 /* AppDelegate.swift */; };
+		920A7598B9D6177F879C54B2 /* WebSocketKit in Frameworks */ = {isa = PBXBuildFile; productRef = 3710F15F4DA10EB687371250 /* WebSocketKit */; };
+		982D919180CED32934A65B9A /* Keychain in Frameworks */ = {isa = PBXBuildFile; productRef = 46066EF8939B34668C07737E /* Keychain */; };
+		AF74C250399145511C90A3F9 /* NetworkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D6858AE1F6EB46D61F35029 /* NetworkService.swift */; };
+		B852FE969B6086AC839029E0 /* ImageLoader in Frameworks */ = {isa = PBXBuildFile; productRef = 5C32B820BE409336DC7AD3D4 /* ImageLoader */; };
+		DF67182122A5A16493EC054C /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B582142669C1CCAE2D9768E /* ChatViewModel.swift */; };
+		E8E318C1AC03E8EE664752BB /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 6B47F81ECEADAE78A6411259 /* DesignSystem */; };
+		EB4306AE59BD96BEA2E91AA1 /* ReactiveKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0CE54929ADB3B6FD9E31BF56 /* ReactiveKit */; };
+		F44552EE97FF9A7EC16E22C7 /* DI in Frameworks */ = {isa = PBXBuildFile; productRef = 820BA39A9ECCCA44B8996A3B /* DI */; };
+		FCFC24A1E56DF28FE0014740 /* ChatDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E30D4BA6ADFC08D3A69A533D /* ChatDetailViewController.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		372E9F8B6AE3D73CB2F0F27D /* SyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncService.swift; sourceTree = "<group>"; };
+		405C374CCBEBAF7D400AE7CF /* UI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = UI; path = ../../Packages/UI; sourceTree = SOURCE_ROOT; };
+		4302A2FAC8365FE98853EA56 /* ChatListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatListViewController.swift; sourceTree = "<group>"; };
+		4B60663D7150828432CE1849 /* Telegram.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Telegram.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5D6858AE1F6EB46D61F35029 /* NetworkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkService.swift; sourceTree = "<group>"; };
+		695685A71314E53B066E8D1B /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = ../../Packages/Core; sourceTree = SOURCE_ROOT; };
+		6B582142669C1CCAE2D9768E /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
+		82E7076EDAECCE1589C78E2C /* AppContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContext.swift; sourceTree = "<group>"; };
+		DFD56CEBC2480554D4C30677 /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
+		E30D4BA6ADFC08D3A69A533D /* ChatDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDetailViewController.swift; sourceTree = "<group>"; };
+		E8F836586713528B1A1B3221 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F98EB65F554D2BBC26A24984 /* ContactsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsViewController.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		989596F5C44D24DCFB296EDE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F44552EE97FF9A7EC16E22C7 /* DI in Frameworks */,
+				34CB8CE2BD62FA293046C0A8 /* Networking in Frameworks */,
+				EB4306AE59BD96BEA2E91AA1 /* ReactiveKit in Frameworks */,
+				19CEF818F0C488DA2F29C477 /* MessageBus in Frameworks */,
+				920A7598B9D6177F879C54B2 /* WebSocketKit in Frameworks */,
+				0FE6497E64997956EACBE90B /* Persistence in Frameworks */,
+				982D919180CED32934A65B9A /* Keychain in Frameworks */,
+				E8E318C1AC03E8EE664752BB /* DesignSystem in Frameworks */,
+				76ABC58AC9C803ADADB95E86 /* Components in Frameworks */,
+				B852FE969B6086AC839029E0 /* ImageLoader in Frameworks */,
+				04603CB9FD973A3CB248DB12 /* RichTextKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		02EB557C0569E9A71EC12F09 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				695685A71314E53B066E8D1B /* Core */,
+				405C374CCBEBAF7D400AE7CF /* UI */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		0DDC354DADCC48CF1672DB7B = {
+			isa = PBXGroup;
+			children = (
+				02EB557C0569E9A71EC12F09 /* Packages */,
+				64B2BD3C047B046914B5FE9A /* Sources */,
+				FF87C29BEE816061790C2D56 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		311456C51766AED2F56F28D0 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				5D6858AE1F6EB46D61F35029 /* NetworkService.swift */,
+				372E9F8B6AE3D73CB2F0F27D /* SyncService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		3A42D552A7F8ABBFF266E39F /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				DFD56CEBC2480554D4C30677 /* SettingsViewController.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		64B2BD3C047B046914B5FE9A /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				82E7076EDAECCE1589C78E2C /* AppContext.swift */,
+				E8F836586713528B1A1B3221 /* AppDelegate.swift */,
+				AE7A3A80FF9C39FAB4ECF142 /* Features */,
+				311456C51766AED2F56F28D0 /* Services */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		670E0480B65E832E2CA6A4D5 /* Chat */ = {
+			isa = PBXGroup;
+			children = (
+				E30D4BA6ADFC08D3A69A533D /* ChatDetailViewController.swift */,
+				4302A2FAC8365FE98853EA56 /* ChatListViewController.swift */,
+				6B582142669C1CCAE2D9768E /* ChatViewModel.swift */,
+			);
+			path = Chat;
+			sourceTree = "<group>";
+		};
+		963645C0E995783A4755E27B /* Contacts */ = {
+			isa = PBXGroup;
+			children = (
+				F98EB65F554D2BBC26A24984 /* ContactsViewController.swift */,
+			);
+			path = Contacts;
+			sourceTree = "<group>";
+		};
+		AE7A3A80FF9C39FAB4ECF142 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				670E0480B65E832E2CA6A4D5 /* Chat */,
+				963645C0E995783A4755E27B /* Contacts */,
+				3A42D552A7F8ABBFF266E39F /* Settings */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		FF87C29BEE816061790C2D56 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4B60663D7150828432CE1849 /* Telegram.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A9F347C89B9B16641B4C2402 /* Telegram */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DDFEA18E400077365742BD97 /* Build configuration list for PBXNativeTarget "Telegram" */;
+			buildPhases = (
+				FCC71A0B012096EFEB94BA94 /* Sources */,
+				989596F5C44D24DCFB296EDE /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Telegram;
+			packageProductDependencies = (
+				820BA39A9ECCCA44B8996A3B /* DI */,
+				25C05A71DE2F5B0D2CC48FE0 /* Networking */,
+				0CE54929ADB3B6FD9E31BF56 /* ReactiveKit */,
+				004B093BFAAD6B926C2569F3 /* MessageBus */,
+				3710F15F4DA10EB687371250 /* WebSocketKit */,
+				7F03CF0620E39D1BA5ED3E73 /* Persistence */,
+				46066EF8939B34668C07737E /* Keychain */,
+				6B47F81ECEADAE78A6411259 /* DesignSystem */,
+				27010E43B7FF603BB1C11457 /* Components */,
+				5C32B820BE409336DC7AD3D4 /* ImageLoader */,
+				B3F78FDE248CA689520DE6D6 /* RichTextKit */,
+			);
+			productName = Telegram;
+			productReference = 4B60663D7150828432CE1849 /* Telegram.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0D5EA987DC8929F4536E955F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = B99667988CA74E4A1D3FF6FB /* Build configuration list for PBXProject "Telegram" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0DDC354DADCC48CF1672DB7B;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0C0D1B54D9ECD27F091A7307 /* XCLocalSwiftPackageReference "../../Packages/Core" */,
+				D905C078DA157E8B5F25CF5B /* XCLocalSwiftPackageReference "../../Packages/UI" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FF87C29BEE816061790C2D56 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A9F347C89B9B16641B4C2402 /* Telegram */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		FCC71A0B012096EFEB94BA94 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				02816CE6DDCC1AFCB593286B /* AppContext.swift in Sources */,
+				8405F68509E18DD23A0C986B /* AppDelegate.swift in Sources */,
+				FCFC24A1E56DF28FE0014740 /* ChatDetailViewController.swift in Sources */,
+				680768DAAE48730FDE40D806 /* ChatListViewController.swift in Sources */,
+				DF67182122A5A16493EC054C /* ChatViewModel.swift in Sources */,
+				2F710A8DFC74A33026203851 /* ContactsViewController.swift in Sources */,
+				AF74C250399145511C90A3F9 /* NetworkService.swift in Sources */,
+				55778A2CA2C8BEDC1779E4BB /* SettingsViewController.swift in Sources */,
+				4BB760F30A00373523C7A1FE /* SyncService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2959CACF58A28661D8E082D0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3D6B133CAEEDB369D4582852 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.appfactory.telegram;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A2FA5914DD38E438EDF36C93 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.appfactory.telegram;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FC409B64F8996AEDEE4C718A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B99667988CA74E4A1D3FF6FB /* Build configuration list for PBXProject "Telegram" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2959CACF58A28661D8E082D0 /* Debug */,
+				FC409B64F8996AEDEE4C718A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DDFEA18E400077365742BD97 /* Build configuration list for PBXNativeTarget "Telegram" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A2FA5914DD38E438EDF36C93 /* Debug */,
+				3D6B133CAEEDB369D4582852 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		0C0D1B54D9ECD27F091A7307 /* XCLocalSwiftPackageReference "../../Packages/Core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/Core;
+		};
+		D905C078DA157E8B5F25CF5B /* XCLocalSwiftPackageReference "../../Packages/UI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/UI;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		004B093BFAAD6B926C2569F3 /* MessageBus */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MessageBus;
+		};
+		0CE54929ADB3B6FD9E31BF56 /* ReactiveKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ReactiveKit;
+		};
+		25C05A71DE2F5B0D2CC48FE0 /* Networking */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Networking;
+		};
+		27010E43B7FF603BB1C11457 /* Components */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Components;
+		};
+		3710F15F4DA10EB687371250 /* WebSocketKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WebSocketKit;
+		};
+		46066EF8939B34668C07737E /* Keychain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Keychain;
+		};
+		5C32B820BE409336DC7AD3D4 /* ImageLoader */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ImageLoader;
+		};
+		6B47F81ECEADAE78A6411259 /* DesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DesignSystem;
+		};
+		7F03CF0620E39D1BA5ED3E73 /* Persistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Persistence;
+		};
+		820BA39A9ECCCA44B8996A3B /* DI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DI;
+		};
+		B3F78FDE248CA689520DE6D6 /* RichTextKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RichTextKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 0D5EA987DC8929F4536E955F /* Project object */;
+}

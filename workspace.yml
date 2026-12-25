@@ -1,0 +1,13 @@
+name: AppFactory
+options:
+  xcodeVersion: "15.0"
+
+# Workspace includes all app projects and local packages.
+# Generate each app's .xcodeproj first (via Makefile), then:
+#   xcodegen generate --spec workspace.yml
+# to produce AppFactory.xcworkspace.
+include:
+  - path: Apps/Telegram/project.yml
+  - path: Apps/BankingApp/project.yml
+  - path: Apps/ShortVideoApp/project.yml
+  - path: project.yml

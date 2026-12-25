@@ -1,0 +1,53 @@
+name: Telegram
+options:
+  bundleIdPrefix: com.appfactory.telegram
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+packages:
+  Core:
+    path: "../../Packages/Core"
+  UI:
+    path: "../../Packages/UI"
+
+targets:
+  Telegram:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.telegram"
+        INFOPLIST_FILE: "Resources/Info.plist"
+    dependencies:
+      # Core — messaging backbone
+      - package: Core
+        product: DI                  # AppContext service locator
+      - package: Core
+        product: Networking          # HTTP + SSL pinning
+      - package: Core
+        product: ReactiveKit         # Observable bindings
+      - package: Core
+        product: MessageBus          # Cross-module communication
+      - package: Core
+        product: WebSocketKit        # Real-time messaging
+      - package: Core
+        product: Persistence         # Local message cache
+      - package: Core
+        product: Keychain            # Session tokens
+      # UI — Telegram interface
+      - package: UI
+        product: DesignSystem        # Theme (light/dark)
+      - package: UI
+        product: Components          # ListView with diff updates
+      - package: UI
+        product: ImageLoader         # Avatars + media
+      - package: UI
+        product: RichTextKit         # Message formatting
