@@ -372,7 +372,7 @@ Phase H (App 模板) — 新增
 | F1 | SecurityKit 核心 | ✅ 完成 | — | ReadyFlag + CryptoProvider + KeychainManager + SSLPinning + EncryptedFileStore + SecurityBootstrapper, 50 tests |
 | F2 | SecurityKit 扩展 | ✅ 完成 | — | BiometricAuth + ScreenLock + ScreenshotBlocker + StringSanitizer + SecureTextField, 13 tests |
 | F3 | SecurityKit 银行模块 | ✅ 完成 | — | SecurityKeyboard + RequestSigner + DeviceFingerprint + JailbreakDetector, 11 tests |
-| F4 | FormKit | 📋 待实施 | — | 动态表单 + 验证引擎 (银行) |
+| F4 | FormKit | ✅ 完成 | — | FormField + ValidationRule + FormSchema + FormValidator, 30+ tests |
 | G1 | WebSocketKit | 📋 待实施 | — | 长连接 + 自动重连 + 心跳 |
 | G2 | VideoRecorder | 📋 待实施 | — | 相机采集 + 分段录制 |
 | G3 | VideoEditor | 📋 待实施 | — | 剪辑 + 转场 + 滤镜 |
