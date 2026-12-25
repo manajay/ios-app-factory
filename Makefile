@@ -2,6 +2,7 @@
 .PHONY: build-telegram build-banking build-video build-all
 .PHONY: test-core test-ui test-media test-all
 .PHONY: archive-telegram archive-banking archive-video
+.PHONY: agent-claim agent-done agent-status
 
 # Default target
 help:
@@ -34,6 +35,9 @@ help:
 	@echo "Other:"
 	@echo "  make lint            - Run SwiftLint"
 	@echo "  make lint-deps       - Check dependency rules"
+	@echo "  make agent-claim     - Claim a task (TASK=... AGENT=...)"
+	@echo "  make agent-done      - Complete a task (TASK=... COMMIT=... EVIDENCE=...)"
+	@echo "  make agent-status    - Show task status"
 	@echo "  make clean           - Clean all build artifacts"
 	@echo ""
 
@@ -133,6 +137,25 @@ lint-deps:
 
 lint-deps-json:
 	@python3 scripts/lint-deps.py --json
+
+# ─── Agent Coordination ───────────────────────────────────────────
+
+agent-claim:
+	@if [ -z "$(TASK)" ] || [ -z "$(AGENT)" ]; then \
+		echo "Usage: make agent-claim TASK=<task-id> AGENT=<agent-name>"; \
+		exit 1; \
+	fi
+	@./agent-coordination/tools/claim.sh $(TASK) $(AGENT)
+
+agent-done:
+	@if [ -z "$(TASK)" ] || [ -z "$(COMMIT)" ] || [ -z "$(EVIDENCE)" ]; then \
+		echo "Usage: make agent-done TASK=<task-id> COMMIT=<hash> EVIDENCE=<text>"; \
+		exit 1; \
+	fi
+	@./agent-coordination/tools/done.sh $(TASK) $(COMMIT) "$(EVIDENCE)"
+
+agent-status:
+	@./agent-coordination/tools/status.sh
 
 # ─── Clean ────────────────────────────────────────────────────────
 
