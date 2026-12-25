@@ -327,7 +327,24 @@ Phase D (体验) — 中优先级
 
 Phase E (工程) — 评估后决定
   C1. TL Schema 代码生成
-  C2. Bazel 规则评估
+  C2. Bazel 规则评估 — ✅ 已评估 (不推荐迁移)
+
+Phase F (安全 — 银行方向) — 新增
+  F1. SecurityKit (SSL Pinning + 越狱检测 + 设备指纹)
+  F2. SecureInput (安全键盘 + 截屏防护)
+  F3. CryptoKit (请求签名 + 国密)
+  F4. FormKit (动态表单 + 验证)
+
+Phase G (媒体 — 抖音方向) — 新增
+  G1. WebSocketKit (长连接 + 自动重连)
+  G2. VideoRecorder (录制 + 分段)
+  G3. VideoEditor (剪辑 + 滤镜)
+  G4. ShareKit (社交平台分享)
+  G5. BeautyFilter (美颜 + LUT 滤镜)
+
+Phase H (App 模板) — 新增
+  H1. BankingApp 模板
+  H2. ShortVideoApp 模板
 ```
 
 **并行执行策略**: A1 和 A5 可并行；A3 依赖 A1；B 依赖 A1+A2；C 独立。
@@ -350,5 +367,16 @@ Phase E (工程) — 评估后决定
 | B3 | 多账号架构 | ✅ 完成 | — | 23 tests pass, isolated context per account |
 | B4 | Extension 共享层 | ✅ 完成 | — | SharedContainer + WidgetData Codable, 19 tests pass |
 | B5 | 异步渲染管线 | ✅ 完成 | — | RenderSpec + AsyncRenderer + TextLayoutEngine, 15+ tests |
-| C1 | TL Schema 代码生成 | 📋 评估中 | — | |
+| C1 | TL Schema 代码生成 | ⏭️ 不适用 | — | 需特定后端协议，不适合 App 工厂通用场景 |
 | C2 | Bazel 规则评估 | ✅ 已评估 | — | 不推荐迁移：62 targets / 23K LOC / 增量<1s，远低于阈值 |
+| F1 | SecurityKit | 📋 待实施 | — | SSL Pinning + 越狱检测 + 设备指纹 |
+| F2 | SecureInput | 📋 待实施 | — | 安全键盘 + 截屏防护 |
+| F3 | CryptoKit | 📋 待实施 | — | 请求签名 + 国密 SM2/SM3/SM4 |
+| F4 | FormKit | 📋 待实施 | — | 动态表单 + 验证规则 |
+| G1 | WebSocketKit | 📋 待实施 | — | 长连接 + 自动重连 + 心跳 |
+| G2 | VideoRecorder | 📋 待实施 | — | 相机采集 + 分段录制 |
+| G3 | VideoEditor | 📋 待实施 | — | 剪辑 + 转场 + 滤镜 |
+| G4 | ShareKit | 📋 待实施 | — | 社交平台分享 |
+| G5 | BeautyFilter | 📋 待实施 | — | 美颜 + LUT 滤镜 (Metal) |
+| H1 | BankingApp 模板 | 📋 待实施 | — | 银行方向参考实现 |
+| H2 | ShortVideoApp 模板 | 📋 待实施 | — | 抖音方向参考实现 |
