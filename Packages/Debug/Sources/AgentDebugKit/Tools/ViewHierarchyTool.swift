@@ -67,8 +67,8 @@ public final class ViewHierarchyTool: MCPToolHandler {
     private func captureView(_ view: UIView, depth: Int, maxDepth: Int?, includeHidden: Bool) -> [String: MCPValue] {
         var info: [String: MCPValue] = [
             "type": .string(String(describing: type(of: view))),
-            "frame": .string(NSStringFromCGRect(view.frame)),
-            "bounds": .string(NSStringFromCGRect(view.bounds)),
+            "frame": .string(NSCoder.string(for: view.frame)),
+            "bounds": .string(NSCoder.string(for: view.bounds)),
             "alpha": .double(Double(view.alpha)),
             "isHidden": .bool(view.isHidden),
             "isUserInteractionEnabled": .bool(view.isUserInteractionEnabled),
@@ -103,7 +103,7 @@ public final class ViewHierarchyTool: MCPToolHandler {
         while let vc = current {
             var info: [String: MCPValue] = [
                 "type": .string(String(describing: type(of: vc))),
-                "isPresented": .bool(vc.isPresentedViewController != nil || vc.presentingViewController != nil),
+                "isPresented": .bool(vc.presentedViewController != nil || vc.presentingViewController != nil),
                 "isBeingPresented": .bool(vc.isBeingPresented),
                 "isBeingDismissed": .bool(vc.isBeingDismissed)
             ]

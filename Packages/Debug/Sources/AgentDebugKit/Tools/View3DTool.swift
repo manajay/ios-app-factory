@@ -159,9 +159,9 @@ public final class View3DDataTool: MCPToolHandler {
             "depth": .int(depth),
             
             // 3D positioning data
-            "frame": .string(NSStringFromCGRect(view.frame)),
-            "windowFrame": .string(NSStringFromCGRect(windowFrame)),
-            "bounds": .string(NSStringFromCGRect(view.bounds)),
+            "frame": .string(NSCoder.string(for: view.frame)),
+            "windowFrame": .string(NSCoder.string(for: windowFrame)),
+            "bounds": .string(NSCoder.string(for: view.bounds)),
             
             // Z-axis data for 3D visualization
             "zPosition": .double(Double(view.layer.zPosition)),
@@ -174,7 +174,7 @@ public final class View3DDataTool: MCPToolHandler {
             "cornerRadius": .double(Double(view.layer.cornerRadius)),
             
             // Layout info
-            "center": .string(NSStringFromCGPoint(view.center)),
+            "center": .string(NSCoder.string(for: view.center)),
             "transform": transformToArray(view.transform)
         ]
         
@@ -365,7 +365,7 @@ public final class ViewFindTool: MCPToolHandler {
         
         // Check type
         if let targetType = type {
-            let viewType = String(describing: type(of: view))
+            let viewType = String(describing: Swift.type(of: view))
             if viewType != targetType {
                 isMatch = false
             }
@@ -402,9 +402,9 @@ public final class ViewFindTool: MCPToolHandler {
             
             let match: [String: MCPValue] = [
                 "id": .int(currentID),
-                "type": .string(String(describing: type(of: view))),
-                "frame": .string(NSStringFromCGRect(view.frame)),
-                "windowFrame": .string(NSStringFromCGRect(windowFrame)),
+                "type": .string(String(describing: Swift.type(of: view))),
+                "frame": .string(NSCoder.string(for: view.frame)),
+                "windowFrame": .string(NSCoder.string(for: windowFrame)),
                 "accessibilityIdentifier": view.accessibilityIdentifier != nil ? .string(view.accessibilityIdentifier!) : .null
             ]
             

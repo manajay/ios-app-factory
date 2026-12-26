@@ -36,7 +36,6 @@ public final class AppMemoryTool: MCPToolHandler {
             let physicalFootprint = ByteCountFormatter.string(fromByteCount: Int64(info.phys_footprint), countStyle: .memory)
             let virtualMemory = ByteCountFormatter.string(fromByteCount: Int64(info.virtual_size), countStyle: .memory)
             let residentSize = ByteCountFormatter.string(fromByteCount: Int64(info.resident_size), countStyle: .memory)
-            let dirtySize = ByteCountFormatter.string(fromByteCount: Int64(info.dirty_size), countStyle: .memory)
             
             memoryInfo["physical_footprint"] = .string(physicalFootprint)
             memoryInfo["physical_footprint_bytes"] = .int(Int(info.phys_footprint))
@@ -44,19 +43,11 @@ public final class AppMemoryTool: MCPToolHandler {
             memoryInfo["virtual_size_bytes"] = .int(Int(info.virtual_size))
             memoryInfo["resident_size"] = .string(residentSize)
             memoryInfo["resident_size_bytes"] = .int(Int(info.resident_size))
-            memoryInfo["dirty_size"] = .string(dirtySize)
-            memoryInfo["dirty_size_bytes"] = .int(Int(info.dirty_size))
             
             // Memory limit (if available)
             if info.limit_bytes_remaining > 0 {
                 memoryInfo["limit_bytes_remaining"] = .int(Int(info.limit_bytes_remaining))
             }
-            
-            // Page counts
-            memoryInfo["page_faults"] = .int(Int(info.faults))
-            memoryInfo["page_ins"] = .int(Int(info.pageins))
-            memoryInfo["page_outs"] = .int(Int(info.pageouts))
-            memoryInfo["cow_faults"] = .int(Int(info.copy_on_write_faults))
         } else {
             memoryInfo["error"] = .string("Failed to get memory info: \(result)")
         }
@@ -64,7 +55,10 @@ public final class AppMemoryTool: MCPToolHandler {
         // Process info
         let process = ProcessInfo.processInfo
         memoryInfo["physical_memory"] = .string(ByteCountFormatter.string(fromByteCount: Int64(process.physicalMemory), countStyle: .memory))
-        memoryInfo["memory_usage_ratio"] = .double(process.systemMemory)
+        if process.physicalMemory > 0 {
+            let ratio = Double(info.phys_footprint) / Double(process.physicalMemory)
+            memoryInfo["memory_usage_ratio"] = .double(ratio)
+        }
         
         // Cache memory (if available)
         #if canImport(UIKit)
@@ -88,7 +82,7 @@ public final class AppMemoryTool: MCPToolHandler {
         }
         
         if result == KERN_SUCCESS {
-            return UInt64(stats.internal_page_count) * UInt64(vm_page_size)
+            return UInt64(stats.free_count) * UInt64(vm_page_size)
         }
         return nil
     }

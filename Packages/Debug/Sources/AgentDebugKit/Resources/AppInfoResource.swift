@@ -52,8 +52,8 @@ public final class AppInfoResource: MCPResourceHandler {
         // Screen info
         if let screen = UIScreen.main as UIScreen? {
             info["screenScale"] = .double(Double(screen.scale))
-            info["screenBounds"] = .string(NSStringFromCGRect(screen.bounds))
-            info["screenNativeBounds"] = .string(NSStringFromCGRect(screen.nativeBounds))
+            info["screenBounds"] = .string(NSCoder.string(for: screen.bounds))
+            info["screenNativeBounds"] = .string(NSCoder.string(for: screen.nativeBounds))
         }
         #endif
         

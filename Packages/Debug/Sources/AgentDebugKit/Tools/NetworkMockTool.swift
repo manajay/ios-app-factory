@@ -270,7 +270,7 @@ public struct NetworkMockRule: Codable, Identifiable {
     /// Check if this rule matches a request
     public func matches(url: URL, method: String) -> Bool {
         // Check method
-        if let ruleMethod = method, ruleMethod != method.uppercased() {
+        if let ruleMethod = self.method, ruleMethod != method.uppercased() {
             return false
         }
 

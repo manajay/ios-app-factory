@@ -189,6 +189,12 @@ public enum MCPValue: Codable {
         if case .dictionary(let v) = self { return v }
         return nil
     }
+    
+    public var doubleValue: Double? {
+        if case .double(let v) = self { return v }
+        if case .int(let v) = self { return Double(v) }
+        return nil
+    }
 }
 
 // MARK: - Result Types
