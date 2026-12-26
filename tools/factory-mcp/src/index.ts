@@ -825,6 +825,62 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         required: ['id'],
       },
     },
+    // View modification tools
+    {
+      name: 'ios_app_view_modify',
+      description: 'Modify view properties at runtime (hidden, alpha, frame, backgroundColor, etc.)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          id: { type: 'number', description: 'View ID from view_3d_data' },
+          hidden: { type: 'boolean', description: 'Set view hidden state' },
+          alpha: { type: 'number', description: 'Set view alpha (0.0 - 1.0)' },
+          frame: { type: 'string', description: 'Set view frame (format: {{x, y}, {width, height}})' },
+          backgroundColor: { type: 'string', description: 'Set background color (hex: #RRGGBB)' },
+          cornerRadius: { type: 'number', description: 'Set corner radius' },
+          borderWidth: { type: 'number', description: 'Set border width' },
+          borderColor: { type: 'string', description: 'Set border color (hex: #RRGGBB)' },
+          scale: { type: 'number', description: 'Set scale transform (uniform)' },
+          rotation: { type: 'number', description: 'Set rotation angle in degrees' },
+        },
+        required: ['id'],
+      },
+    },
+    {
+      name: 'ios_app_view_reset',
+      description: 'Reset view to its original state',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          id: { type: 'number', description: 'View ID from view_3d_data' },
+        },
+        required: ['id'],
+      },
+    },
+    {
+      name: 'ios_app_view_animate',
+      description: 'Animate view property changes with duration and easing',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          id: { type: 'number', description: 'View ID from view_3d_data' },
+          alpha: { type: 'number', description: 'Target alpha' },
+          frame: { type: 'string', description: 'Target frame' },
+          scale: { type: 'number', description: 'Target scale' },
+          rotation: { type: 'number', description: 'Target rotation in degrees' },
+          duration: { type: 'number', description: 'Animation duration in seconds (default: 0.3)' },
+          delay: { type: 'number', description: 'Animation delay in seconds (default: 0)' },
+          curve: { type: 'string', description: 'Animation curve: easeInOut, easeIn, easeOut, linear' },
+        },
+        required: ['id'],
+      },
+    },
   ],
 }));
 
@@ -1064,6 +1120,44 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         id: args?.id,
         color: args?.color,
         duration: args?.duration,
+      });
+      return { content: result.content };
+    }
+    // View modification tools
+    case 'ios_app_view_modify': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('view_modify', {
+        id: args?.id,
+        hidden: args?.hidden,
+        alpha: args?.alpha,
+        frame: args?.frame,
+        backgroundColor: args?.backgroundColor,
+        cornerRadius: args?.cornerRadius,
+        borderWidth: args?.borderWidth,
+        borderColor: args?.borderColor,
+        scale: args?.scale,
+        rotation: args?.rotation,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_view_reset': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('view_reset', {
+        id: args?.id,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_view_animate': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('view_animate', {
+        id: args?.id,
+        alpha: args?.alpha,
+        frame: args?.frame,
+        scale: args?.scale,
+        rotation: args?.rotation,
+        duration: args?.duration,
+        delay: args?.delay,
+        curve: args?.curve,
       });
       return { content: result.content };
     }

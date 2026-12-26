@@ -117,6 +117,11 @@ public final class AgentDebugKit {
         server.registerTool(ViewSnapshotTool())
         server.registerTool(ViewFindTool())
         server.registerTool(ViewHighlightTool())
+        
+        // View modification tools
+        server.registerTool(ViewModifyTool())
+        server.registerTool(ViewResetTool())
+        server.registerTool(ViewAnimateTool())
     }
     
     private func registerBuiltinResources() {
