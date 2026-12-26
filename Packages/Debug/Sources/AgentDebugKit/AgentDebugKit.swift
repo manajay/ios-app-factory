@@ -122,6 +122,17 @@ public final class AgentDebugKit {
         server.registerTool(ViewModifyTool())
         server.registerTool(ViewResetTool())
         server.registerTool(ViewAnimateTool())
+        
+        // Security tools
+        server.registerTool(PermissionCheckTool())
+        server.registerTool(PermissionPreflightTool())
+        server.registerTool(SandboxValidateTool())
+        server.registerTool(SandboxPathsTool())
+        
+        // Log streaming tools
+        server.registerTool(LogStreamStartTool())
+        server.registerTool(LogStreamStopTool())
+        server.registerTool(LogStreamStatusTool())
     }
     
     private func registerBuiltinResources() {
