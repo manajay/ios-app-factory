@@ -9,7 +9,8 @@ let package = Package(
     products: [
         .library(name: "DebugPanel", targets: ["DebugPanel"]),
         .library(name: "NetworkInspector", targets: ["NetworkInspector"]),
-        .library(name: "PerformanceMonitor", targets: ["PerformanceMonitor"])
+        .library(name: "PerformanceMonitor", targets: ["PerformanceMonitor"]),
+        .library(name: "AgentDebugKit", targets: ["AgentDebugKit"])
     ],
     dependencies: [],
     targets: [
@@ -27,6 +28,16 @@ let package = Package(
             name: "PerformanceMonitor",
             dependencies: [],
             path: "Sources/PerformanceMonitor"
+        ),
+        .target(
+            name: "AgentDebugKit",
+            dependencies: [],
+            path: "Sources/AgentDebugKit"
+        ),
+        .testTarget(
+            name: "AgentDebugKitTests",
+            dependencies: ["AgentDebugKit"],
+            path: "Tests/AgentDebugKitTests"
         )
     ]
 )
