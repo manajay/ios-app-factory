@@ -33,6 +33,8 @@ packages:
     path: Packages/Media
   Debug:
     path: Packages/Debug
+  FlexKit:
+    path: Packages/FlexKit
 
 # Reference app targets
 targets:
@@ -155,6 +157,30 @@ targets:
         GENERATE_INFOPLIST_FILE: false
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_LAUNCHSCREEN_NAME: LaunchScreen
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+
+  FlexKitDemo:
+    type: application
+    platform: iOS
+    sources:
+      - path: Apps/FlexKitDemo/Sources
+    dependencies:
+      - package: FlexKit
+        product: FlexRuntime
+      - package: FlexKit
+        product: FlexBridge
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.appfactory.flexkit.demo"
+        PRODUCT_NAME: "FlexKitDemo"
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGNING_REQUIRED: "NO"
         CODE_SIGNING_ALLOWED: "NO"

@@ -10,4 +10,5 @@ include:
   - path: Apps/Telegram/project.yml
   - path: Apps/BankingApp/project.yml
   - path: Apps/ShortVideoApp/project.yml
+  - path: Apps/FlexKitDemo/project.yml
   - path: project.yml
