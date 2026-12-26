@@ -1051,6 +1051,49 @@ public class PermissionManager {
 
 ---
 
+## Phase 4: 权限与安全模型（2026-12-26 完成）
+
+### 4.1 交付物
+
+| 文件 | Commit | 说明 |
+|------|--------|------|
+| `Packages/Core/Sources/Permission/Permission.swift` | 14d16d7 | 权限模块核心代码 |
+| `Packages/Core/Tests/PermissionTests/PermissionTests.swift` | 14d16d7 | 权限测试（7 个） |
+| `Packages/Core/Package.swift` | 14d16d7 | 添加 Permission target |
+
+### 4.2 实现功能
+
+| 功能 | 说明 | 测试状态 |
+|------|------|---------|
+| `PermissionLevel` | 三级权限：allow / ask / never | ✅ |
+| `AgentPermissions` | 7 种权限配置 | ✅ |
+| `PermissionManager` | 线程安全权限管理器 | ✅ |
+| `checkPermission` | 检查权限级别 | ✅ |
+| `requestPermission` | 请求权限（带确认对话框） | ✅ |
+| `updatePermissions` | 更新权限配置 | ✅ |
+| Codable 支持 | 权限配置可序列化 | ✅ |
+
+### 4.3 权限类型
+
+| 权限 | 默认级别 | 说明 |
+|------|---------|------|
+| readCode | allow | 读取代码 |
+| writeCode | ask | 修改代码 |
+| runTests | allow | 运行测试 |
+| build | allow | 构建项目 |
+| deploy | never | 部署 |
+| network | ask | 访问网络 |
+| fileSystem | ask | 访问文件系统 |
+
+### 4.4 测试结果
+
+```
+Test Suite 'PermissionTests' passed
+Executed 7 tests, with 0 failures (0 unexpected)
+```
+
+---
+
 ## 八、Phase 5: 回归检查与性能基准
 
 ### 8.1 Sentinel 回归检查
