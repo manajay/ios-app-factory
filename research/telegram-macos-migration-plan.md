@@ -1051,45 +1051,81 @@ public class PermissionManager {
 
 ---
 
-## Phase 4: 权限与安全模型（2026-12-26 完成）
+## Phase 4: 权限与安全模型（2026-12-26 完成，已修正）
 
-### 4.1 交付物
+### 4.1 设计意图
+
+权限模型是给 **factory-mcp（TypeScript）** 用的，控制 AI Agent 的行为：
+- **防止危险操作**（deploy 默认 never，writeCode 需要 ask）
+- **三级权限**：allow（自动允许）、ask（需要确认）、never（禁止）
+
+### 4.2 初始错误
+
+**错误实现**：用 Swift 写了 iOS 模块（`Packages/Core/Sources/Permission/`）
+- factory-mcp 是 TypeScript，无法直接集成 Swift 模块
+- 两个独立技术栈，无法互通
+
+**修正**：删除 Swift 实现，在 TypeScript 中重新实现
+
+### 4.3 最终交付物
 
 | 文件 | Commit | 说明 |
 |------|--------|------|
-| `Packages/Core/Sources/Permission/Permission.swift` | 14d16d7 | 权限模块核心代码 |
-| `Packages/Core/Tests/PermissionTests/PermissionTests.swift` | 14d16d7 | 权限测试（7 个） |
-| `Packages/Core/Package.swift` | 14d16d7 | 添加 Permission target |
+| `tools/factory-mcp/src/permissions.ts` | b63db5c | 权限模块核心代码 |
+| `tools/factory-mcp/src/index.ts` | b63db5c | 集成权限检查 |
+| `~/.factory-mcp/permissions.json` | 运行时生成 | 权限配置文件 |
 
-### 4.2 实现功能
+### 4.4 实现功能
 
 | 功能 | 说明 | 测试状态 |
 |------|------|---------|
 | `PermissionLevel` | 三级权限：allow / ask / never | ✅ |
-| `AgentPermissions` | 7 种权限配置 | ✅ |
-| `PermissionManager` | 线程安全权限管理器 | ✅ |
-| `checkPermission` | 检查权限级别 | ✅ |
-| `requestPermission` | 请求权限（带确认对话框） | ✅ |
+| `PermissionConfig` | 7 种权限配置 | ✅ |
+| `PermissionManager` | 权限管理器（单例） | ✅ |
+| `checkToolPermission` | 检查工具权限 | ✅ |
+| `requestToolPermission` | 请求工具权限 | ✅ |
 | `updatePermissions` | 更新权限配置 | ✅ |
-| Codable 支持 | 权限配置可序列化 | ✅ |
+| `get_permissions` 工具 | 查看权限配置 | ✅ |
+| `update_permissions` 工具 | 更新权限配置 | ✅ |
 
-### 4.3 权限类型
+### 4.5 权限类型
 
 | 权限 | 默认级别 | 说明 |
 |------|---------|------|
-| readCode | allow | 读取代码 |
-| writeCode | ask | 修改代码 |
+| readCode | allow | 读取代码（list_modules, read_module, lint_deps 等） |
+| writeCode | ask | 修改代码（update_permissions, 未来的 create_module 等） |
 | runTests | allow | 运行测试 |
 | build | allow | 构建项目 |
-| deploy | never | 部署 |
+| deploy | never | 部署（禁止） |
 | network | ask | 访问网络 |
 | fileSystem | ask | 访问文件系统 |
 
-### 4.4 测试结果
+### 4.6 测试结果
 
+```bash
+# 测试 readCode=allow
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_modules","arguments":{}}}' | node dist/index.js
+# ✅ 通过
+
+# 测试 writeCode=ask
+echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"update_permissions","arguments":{"permissions":{"writeCode":"allow"}}}}' | node dist/index.js
+# ❌ 被拒绝（需要确认）
+
+# 测试 deploy=never
+# ❌ 被拒绝（禁止）
 ```
-Test Suite 'PermissionTests' passed
-Executed 7 tests, with 0 failures (0 unexpected)
+
+### 4.7 使用方式
+
+```bash
+# 查看权限
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_permissions","arguments":{}}}' | node dist/index.js
+
+# 更新权限
+echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"update_permissions","arguments":{"permissions":{"writeCode":"allow"}}}}' | node dist/index.js
+
+# 手动编辑配置文件
+vim ~/.factory-mcp/permissions.json
 ```
 
 ---
