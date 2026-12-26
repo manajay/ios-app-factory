@@ -2,6 +2,7 @@
 import UIKit
 import DI
 import WebSocketKit
+import AgentDebugKit
 
 /// ShortVideoApp entry point — demonstrates WebSocket connection + media service wiring.
 ///
@@ -18,6 +19,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+
+        // --- Agent Debug Kit (DEBUG only) ---
+        #if DEBUG
+        AgentDebugKit.shared.start()
+        logInfo("ShortVideoApp", "AgentDebugKit started on port 50067")
+        #endif
 
         registerServices()
 

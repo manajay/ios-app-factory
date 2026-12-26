@@ -86,6 +86,9 @@ public final class AgentDebugKit {
         server.registerTool(AppMemoryTool())
         server.registerTool(ViewHierarchyTool())
         server.registerTool(ScreenshotTool())
+        server.registerTool(LogQueryTool())
+        server.registerTool(LogStatsTool())
+        server.registerTool(LogClearTool())
     }
     
     private func registerBuiltinResources() {
