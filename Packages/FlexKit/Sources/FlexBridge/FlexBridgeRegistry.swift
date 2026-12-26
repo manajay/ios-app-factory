@@ -1,5 +1,6 @@
 import Foundation
 import FlexRuntime
+import FlexRenderer
 
 #if canImport(UIKit)
 import UIKit
@@ -33,6 +34,9 @@ public final class FlexBridgeRegistry: @unchecked Sendable {
     /// The UI bridge.
     public private(set) var ui: UIBridge?
 
+    /// The render bridge (Phase 3B).
+    public private(set) var render: RenderBridge?
+
     /// Creates a new FlexBridgeRegistry.
     ///
     /// - Parameter runtime: The FlexRuntime to register bridges with.
@@ -49,6 +53,7 @@ public final class FlexBridgeRegistry: @unchecked Sendable {
         try registerFileSystem()
         try registerSystem()
         try registerUI()
+        try registerRender()
     }
 
     /// Registers the database bridge.
@@ -112,4 +117,11 @@ public final class FlexBridgeRegistry: @unchecked Sendable {
         self.ui = bridge
     }
     #endif
+
+    /// Registers the render bridge (Phase 3B).
+    public func registerRender() throws {
+        let bridge = RenderBridge()
+        bridge.register(with: runtime)
+        self.render = bridge
+    }
 }
