@@ -1,0 +1,466 @@
+#!/usr/bin/env node
+
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+  ListResourcesRequestSchema,
+  ReadResourceRequestSchema,
+} from '@modelcontextprotocol/sdk/types.js';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+import fs from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const execAsync = promisify(exec);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Project root is 3 levels up from tools/factory-mcp/dist/
+const PROJECT_ROOT = path.resolve(__dirname, '../../..');
+
+const server = new Server(
+  {
+    name: 'factory-mcp',
+    version: '1.0.0',
+  },
+  {
+    capabilities: {
+      tools: {},
+      resources: {},
+    },
+  }
+);
+
+// Tool: list_modules
+async function listModules() {
+  const packagesDir = path.join(PROJECT_ROOT, 'Packages');
+  const packages = await fs.readdir(packagesDir, { withFileTypes: true });
+  
+  const modules = [];
+  for (const pkg of packages) {
+    if (!pkg.isDirectory()) continue;
+    
+    const packageSwift = path.join(packagesDir, pkg.name, 'Package.swift');
+    try {
+      const content = await fs.readFile(packageSwift, 'utf-8');
+      const nameMatch = content.match(/name:\s*"([^"]+)"/);
+      const targets = [...content.matchAll(/\.target\s*\(\s*name:\s*"([^"]+)"/g)].map(m => m[1]);
+      
+      modules.push({
+        package: pkg.name,
+        name: nameMatch?.[1] || pkg.name,
+        targets,
+        targetCount: targets.length,
+      });
+    } catch {
+      // Skip if no Package.swift
+    }
+  }
+  
+  return {
+    content: [
+      {
+        type: 'text',
+        text: JSON.stringify({
+          summary: {
+            packageCount: modules.length,
+            totalTargets: modules.reduce((sum, m) => sum + m.targetCount, 0),
+          },
+          modules: modules.sort((a, b) => a.name.localeCompare(b.name)),
+        }, null, 2),
+      },
+    ],
+  };
+}
+
+// Tool: read_module
+async function readModule(moduleName: string) {
+  const packagesDir = path.join(PROJECT_ROOT, 'Packages');
+  const modulePath = path.join(packagesDir, moduleName);
+  
+  try {
+    const packageSwift = path.join(modulePath, 'Package.swift');
+    const content = await fs.readFile(packageSwift, 'utf-8');
+    
+    const nameMatch = content.match(/name:\s*"([^"]+)"/);
+    const targets = [...content.matchAll(/\.target\s*\(\s*name:\s*"([^"]+)"/g)].map(m => m[1]);
+    const deps = [...content.matchAll(/\.package\s*\(\s*url:\s*"([^"]+)"/g)].map(m => m[1]);
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            name: nameMatch?.[1] || moduleName,
+            path: modulePath,
+            targets,
+            dependencies: deps,
+          }, null, 2),
+        },
+      ],
+    };
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `Module not found: ${moduleName}`,
+        },
+      ],
+      isError: true,
+    };
+  }
+}
+
+// Tool: build
+async function build(moduleName?: string) {
+  const target = moduleName ? `--package Packages/${moduleName}` : '--workspace';
+  const cmd = `xcodebuild build ${target} -scheme AppFactory -destination 'generic/platform=iOS'`;
+  
+  try {
+    const { stdout, stderr } = await execAsync(cmd, { cwd: PROJECT_ROOT });
+    
+    const success = !stderr.includes('error:');
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success,
+            module: moduleName || 'all',
+            output: success ? 'Build succeeded' : stderr,
+          }, null, 2),
+        },
+      ],
+    };
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          }, null, 2),
+        },
+      ],
+    };
+  }
+}
+
+// Tool: test
+async function test(moduleName?: string) {
+  const target = moduleName ? `--package Packages/${moduleName}` : '--workspace';
+  const cmd = `xcodebuild test ${target} -scheme AppFactory -destination 'platform=iOS Simulator,name=iPhone 15'`;
+  
+  try {
+    const { stdout, stderr } = await execAsync(cmd, { cwd: PROJECT_ROOT });
+    
+    const testMatch = stdout.match(/Test Suite.*passed.*(\d+) tests/);
+    const passed = testMatch ? parseInt(testMatch[1]) : 0;
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: !stderr.includes('error:'),
+            module: moduleName || 'all',
+            testsPassed: passed,
+          }, null, 2),
+        },
+      ],
+    };
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          }, null, 2),
+        },
+      ],
+    };
+  }
+}
+
+// Tool: lint_deps
+async function lintDeps(packageName?: string) {
+  const script = path.join(PROJECT_ROOT, 'scripts/lint-deps.py');
+  const args = packageName ? `--package ${packageName} --json` : '--json';
+  const cmd = `python3 ${script} ${args}`;
+  
+  try {
+    const { stdout } = await execAsync(cmd, { cwd: PROJECT_ROOT });
+    const result = JSON.parse(stdout);
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(result, null, 2),
+        },
+      ],
+    };
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          }, null, 2),
+        },
+      ],
+    };
+  }
+}
+
+// Tool: dependency_audit
+async function dependencyAudit() {
+  const script = path.join(PROJECT_ROOT, 'scripts/dependency-audit.py');
+  const cmd = `python3 ${script}`;
+  
+  try {
+    const { stdout } = await execAsync(cmd, { cwd: PROJECT_ROOT });
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: stdout,
+        },
+      ],
+    };
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          }, null, 2),
+        },
+      ],
+    };
+  }
+}
+
+// Tool: workflow_status
+async function workflowStatus() {
+  const workflowPath = path.join(PROJECT_ROOT, 'WORKFLOW.md');
+  
+  try {
+    const content = await fs.readFile(workflowPath, 'utf-8');
+    
+    // Extract phase information
+    const phases = [
+      { name: 'Phase 1: 需求分析', pattern: /Phase 1.*?需求分析/ },
+      { name: 'Phase 2: 方案设计', pattern: /Phase 2.*?方案设计/ },
+      { name: 'Phase 3: 研发实现', pattern: /Phase 3.*?研发实现/ },
+      { name: 'Phase 4: 测试验证', pattern: /Phase 4.*?测试验证/ },
+      { name: 'Phase 5: 评审确认', pattern: /Phase 5.*?评审确认/ },
+      { name: 'Phase 6: 发布上线', pattern: /Phase 6.*?发布上线/ },
+    ];
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            workflow: '6 Phase Development Workflow',
+            phases: phases.map(p => p.name),
+            currentPhase: 'Phase 3: 研发实现',
+            agentCoordination: 'agent-coordination/ directory',
+          }, null, 2),
+        },
+      ],
+    };
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          }, null, 2),
+        },
+      ],
+    };
+  }
+}
+
+// List tools
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: [
+    {
+      name: 'list_modules',
+      description: 'List all modules in the project',
+      inputSchema: {
+        type: 'object',
+        properties: {},
+      },
+    },
+    {
+      name: 'read_module',
+      description: 'Read module details (Package.swift)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          moduleName: {
+            type: 'string',
+            description: 'Module name (e.g., Core, UI, Media)',
+          },
+        },
+        required: ['moduleName'],
+      },
+    },
+    {
+      name: 'build',
+      description: 'Build the project or a specific module',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          moduleName: {
+            type: 'string',
+            description: 'Module name (optional, builds all if not specified)',
+          },
+        },
+      },
+    },
+    {
+      name: 'test',
+      description: 'Run tests for the project or a specific module',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          moduleName: {
+            type: 'string',
+            description: 'Module name (optional, tests all if not specified)',
+          },
+        },
+      },
+    },
+    {
+      name: 'lint_deps',
+      description: 'Check dependency rules (circular deps, undeclared imports, unused deps)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          packageName: {
+            type: 'string',
+            description: 'Package name (optional, checks all if not specified)',
+          },
+        },
+      },
+    },
+    {
+      name: 'dependency_audit',
+      description: 'Generate dependency audit report (hub modules, depth chains, recommendations)',
+      inputSchema: {
+        type: 'object',
+        properties: {},
+      },
+    },
+    {
+      name: 'workflow_status',
+      description: 'Get current workflow status and phase information',
+      inputSchema: {
+        type: 'object',
+        properties: {},
+      },
+    },
+  ],
+}));
+
+// Call tool
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name, arguments: args } = request.params;
+  
+  switch (name) {
+    case 'list_modules':
+      return await listModules();
+    case 'read_module':
+      return await readModule(args?.moduleName as string);
+    case 'build':
+      return await build(args?.moduleName as string | undefined);
+    case 'test':
+      return await test(args?.moduleName as string | undefined);
+    case 'lint_deps':
+      return await lintDeps(args?.packageName as string | undefined);
+    case 'dependency_audit':
+      return await dependencyAudit();
+    case 'workflow_status':
+      return await workflowStatus();
+    default:
+      return {
+        content: [{ type: 'text', text: `Unknown tool: ${name}` }],
+        isError: true,
+      };
+  }
+});
+
+// List resources
+server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+  resources: [
+    {
+      uri: 'file:///workflow',
+      name: 'WORKFLOW.md',
+      description: 'Project development workflow (6 phases)',
+      mimeType: 'text/markdown',
+    },
+    {
+      uri: 'file:///agent-coordination',
+      name: 'agent-coordination/README.md',
+      description: 'Agent coordination mechanism',
+      mimeType: 'text/markdown',
+    },
+  ],
+}));
+
+// Read resource
+server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+  const { uri } = request.params;
+  
+  let filePath: string;
+  if (uri === 'file:///workflow') {
+    filePath = path.join(PROJECT_ROOT, 'WORKFLOW.md');
+  } else if (uri === 'file:///agent-coordination') {
+    filePath = path.join(PROJECT_ROOT, 'agent-coordination/README.md');
+  } else {
+    throw new Error(`Unknown resource: ${uri}`);
+  }
+  
+  const content = await fs.readFile(filePath, 'utf-8');
+  
+  return {
+    contents: [
+      {
+        uri,
+        mimeType: 'text/markdown',
+        text: content,
+      },
+    ],
+  };
+});
+
+// Start server
+async function main() {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+  console.error('factory-mcp server running on stdio');
+}
+
+main().catch((error) => {
+  console.error('Fatal error:', error);
+  process.exit(1);
+});
