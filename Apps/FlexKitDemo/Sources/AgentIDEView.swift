@@ -2,6 +2,9 @@ import SwiftUI
 import AgentRuntime
 import CodeWorkspace
 import PreviewEngine
+import HotReload
+import AgentIntegration
+import FlexRenderer
 
 #if canImport(UIKit)
 import UIKit
@@ -113,11 +116,26 @@ struct AgentIDEView: View {
 
     private var previewSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Preview")
-                .font(.headline)
+            HStack {
+                Text("Preview")
+                    .font(.headline)
+                Spacer()
+                if viewModel.isHotReloadEnabled {
+                    HStack(spacing: 4) {
+                        Image(systemName: "bolt.fill")
+                            .foregroundColor(.orange)
+                        Text("Hot Reload")
+                            .font(.caption)
+                            .foregroundColor(.orange)
+                    }
+                }
+            }
 
             Group {
-                if let config = viewModel.previewConfig {
+                if let irJSON = viewModel.currentIRJSON {
+                    IRPreviewView(irJSON: irJSON)
+                        .frame(minHeight: 200)
+                } else if let config = viewModel.previewConfig {
                     PreviewContainer(config: config)
                         .frame(minHeight: 200)
                 } else {
@@ -165,17 +183,40 @@ struct AgentIDEView: View {
     }
 }
 
+/// A SwiftUI preview that renders a FlexKitIR JSON string and supports hot reload.
+struct IRPreviewView: View {
+    let irJSON: String
+
+    var body: some View {
+        #if canImport(SwiftUI)
+        if let ir = try? IRParser.parse(json: irJSON) {
+            FlexKitView(ir: ir)
+        } else {
+            Text("Failed to parse IR")
+                .foregroundColor(.red)
+        }
+        #else
+        Text("Preview not available on this platform")
+            .foregroundColor(.secondary)
+        #endif
+    }
+}
+
 /// View model for the AgentIDE.
 class AgentIDEViewModel: ObservableObject {
     @Published var requirement: String = ""
     @Published var isProcessing: Bool = false
     @Published var progressSteps: [ProgressStep] = []
     @Published var previewConfig: ComponentConfig?
+    @Published var currentIRJSON: String?
     @Published var hasResult: Bool = false
     @Published var showError: Bool = false
     @Published var errorMessage: String = ""
+    @Published var isHotReloadEnabled: Bool = false
 
     private let agentRuntime = AgentRuntime.shared
+    private var workflow: AgentWorkflow?
+    private var hotReloadEngine: HotReloadEngine?
     private var workspace: CodeWorkspace?
 
     struct ProgressStep: Identifiable {
@@ -194,48 +235,50 @@ class AgentIDEViewModel: ObservableObject {
         isProcessing = true
         hasResult = false
         previewConfig = nil
+        currentIRJSON = nil
 
         progressSteps = [
             ProgressStep(title: "Understanding requirement...", completed: false),
             ProgressStep(title: "Generating component...", completed: false),
-            ProgressStep(title: "Executing code...", completed: false),
-            ProgressStep(title: "Rendering preview...", completed: false)
+            ProgressStep(title: "Compiling code...", completed: false),
+            ProgressStep(title: "Rendering preview...", completed: false),
+            ProgressStep(title: "Waiting for feedback...", completed: false)
         ]
 
+        let workflow = AgentWorkflow(agentRuntime: agentRuntime)
+        self.workflow = workflow
+
+        // Track progress
+        workflow.onProgress = { [weak self] step, completed in
+            Task { @MainActor in
+                guard let self = self, step.rawValue < self.progressSteps.count else { return }
+                self.progressSteps[step.rawValue].completed = completed
+            }
+        }
+
         do {
-            // Step 1: Understand requirement
-            let requirementObj = try await agentRuntime.understandRequirement(requirement)
+            // Steps 1-4 run automatically
+            let req = try await workflow.understandRequirement(requirement)
+            let code = try await workflow.generateCode(requirement: req)
+            let compileResult = try await workflow.compileCode(code: code)
+            let previewResult = try await workflow.renderPreview(result: compileResult)
+
             await MainActor.run {
-                progressSteps[0].completed = true
+                self.currentIRJSON = previewResult.irJSON
+                self.isHotReloadEnabled = true
+                self.hasResult = true
+                self.isProcessing = false
             }
 
-            // Step 2: Generate code
-            let generatedCode = try await agentRuntime.generateCode(requirement: requirementObj)
-            await MainActor.run {
-                progressSteps[1].completed = true
-            }
-
-            // Step 3: Execute code
-            let result = try await agentRuntime.executeCode(generatedCode)
-            await MainActor.run {
-                progressSteps[2].completed = true
-            }
-
-            guard result.success else {
-                throw AgentRuntimeError.executionError(result.errorMessage ?? "Unknown error")
-            }
-
-            // Step 4: Render preview
-            if let config = ComponentConfig(from: generatedCode.componentConfig.mapValues { $0.value }) {
-                await MainActor.run {
-                    previewConfig = config
-                    progressSteps[3].completed = true
-                    hasResult = true
-                    isProcessing = false
+            // Set up hot reload engine
+            let engine = HotReloadEngine()
+            engine.onReload = { [weak self] _, diff in
+                Task { @MainActor in
+                    // Re-render on hot reload
+                    self?.currentIRJSON = previewResult.irJSON
                 }
-            } else {
-                throw AgentRuntimeError.parseError("Failed to parse component config")
             }
+            self.hotReloadEngine = engine
 
         } catch {
             await MainActor.run {
@@ -247,15 +290,19 @@ class AgentIDEViewModel: ObservableObject {
     }
 
     func satisfied() {
-        // Save to workspace
+        workflow?.submitFeedback(.satisfied)
         hasResult = false
         requirement = ""
         previewConfig = nil
+        currentIRJSON = nil
+        isHotReloadEnabled = false
+        hotReloadEngine?.unwatchAll()
     }
 
     func requestChanges() {
-        // Allow user to modify requirement
+        workflow?.submitFeedback(.needsChanges("User requested changes"))
         hasResult = false
+        isHotReloadEnabled = false
     }
 }
 

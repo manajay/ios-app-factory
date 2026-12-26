@@ -14,7 +14,9 @@ let package = Package(
         .library(name: "FlexRenderer", targets: ["FlexRenderer"]),
         .library(name: "AgentRuntime", targets: ["AgentRuntime"]),
         .library(name: "CodeWorkspace", targets: ["CodeWorkspace"]),
-        .library(name: "PreviewEngine", targets: ["PreviewEngine"])
+        .library(name: "PreviewEngine", targets: ["PreviewEngine"]),
+        .library(name: "HotReload", targets: ["HotReload"]),
+        .library(name: "AgentIntegration", targets: ["AgentIntegration"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -136,6 +138,46 @@ let package = Package(
             name: "PreviewEngineTests",
             dependencies: ["PreviewEngine"],
             path: "Tests/PreviewEngineTests",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+
+        // MARK: - HotReload (File watching + IR diffing)
+        .target(
+            name: "HotReload",
+            dependencies: ["FlexRenderer"],
+            path: "Sources/HotReload",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+        .testTarget(
+            name: "HotReloadTests",
+            dependencies: ["HotReload"],
+            path: "Tests/HotReloadTests",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+
+        // MARK: - AgentIntegration (End-to-end Agent workflow)
+        .target(
+            name: "AgentIntegration",
+            dependencies: [
+                "AgentRuntime",
+                "FlexRenderer",
+                "HotReload"
+            ],
+            path: "Sources/AgentIntegration",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+        .testTarget(
+            name: "AgentIntegrationTests",
+            dependencies: ["AgentIntegration"],
+            path: "Tests/AgentIntegrationTests",
             swiftSettings: [
                 .swiftLanguageMode(.v5)
             ]
