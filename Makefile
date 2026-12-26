@@ -1,6 +1,6 @@
 .PHONY: setup generate build test lint lint-deps lint-deps-json archive clean help
 .PHONY: build-telegram build-banking build-video build-flexkit-demo build-all
-.PHONY: test-core test-ui test-media test-flexkit test-all
+.PHONY: test-core test-ui test-media test-flexkit test-compiler test-all
 .PHONY: archive-telegram archive-banking archive-video
 .PHONY: agent-claim agent-done agent-status
 
@@ -96,6 +96,11 @@ build:
 	swift build --package-path Packages/FlexKit
 	@echo "Build complete."
 
+build-compiler:
+	@echo "Building FlexKit Compiler..."
+	cd packages/flexkit-compiler && npm run build
+	@echo "Compiler build complete."
+
 # ─── Test ─────────────────────────────────────────────────────────
 
 test-core:
@@ -114,7 +119,15 @@ test-flexkit:
 	@echo "Running FlexKit tests..."
 	swift test --package-path Packages/FlexKit
 
-test-all: test-core test-ui test-media test-flexkit
+test-compiler:
+	@echo "Running FlexKit Compiler tests..."
+	cd packages/flexkit-compiler && npm test
+
+test-compiler-coverage:
+	@echo "Running FlexKit Compiler tests with coverage..."
+	cd packages/flexkit-compiler && npm run test:coverage
+
+test-all: test-core test-ui test-media test-flexkit test-compiler
 	@echo "All tests complete."
 
 test: test-all
