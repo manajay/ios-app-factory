@@ -14,6 +14,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { permissionManager, PermissionLevel } from './permissions.js';
+import { iOSAppClient, createClient } from './iOSAppClient.js';
 
 const execAsync = promisify(exec);
 const __filename = fileURLToPath(import.meta.url);
@@ -467,6 +468,77 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         required: ['permissions'],
       },
     },
+    // iOS App Runtime Tools
+    {
+      name: 'ios_app_ping',
+      description: 'Check if iOS app is reachable (requires AgentDebugKit running in app)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_status',
+      description: 'Get iOS app runtime status (application state, scene info, thermal state, etc.)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_memory',
+      description: 'Get iOS app memory usage (physical footprint, virtual memory, page faults, etc.)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_view_hierarchy',
+      description: 'Capture iOS app view hierarchy (windows, view controllers, views with properties)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          depth: { type: 'number', description: 'Maximum depth to traverse' },
+          includeHidden: { type: 'boolean', description: 'Include hidden views (default: false)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_screenshot',
+      description: 'Capture iOS app screenshot (returns base64-encoded image)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          format: { type: 'string', enum: ['png', 'jpeg'], description: 'Image format (default: png)' },
+          quality: { type: 'number', description: 'JPEG quality 0.0-1.0 (default: 0.8)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_info',
+      description: 'Get iOS app basic information (bundle ID, version, device info, etc.)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
   ],
 }));
 
@@ -508,6 +580,47 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       return await getPermissions();
     case 'update_permissions':
       return await updatePermissions(args?.permissions as any);
+    // iOS App Runtime Tools
+    case 'ios_app_ping': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const reachable = await client.ping();
+      return {
+        content: [{ type: 'text', text: JSON.stringify({ reachable, host: args?.host || '127.0.0.1', port: args?.port || 50067 }, null, 2) }],
+      };
+    }
+    case 'ios_app_status': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('app_status');
+      return { content: result.content };
+    }
+    case 'ios_app_memory': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('app_memory');
+      return { content: result.content };
+    }
+    case 'ios_app_view_hierarchy': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('view_hierarchy', {
+        depth: args?.depth,
+        includeHidden: args?.includeHidden,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_screenshot': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('screenshot', {
+        format: args?.format,
+        quality: args?.quality,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_info': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.readResource('app://info');
+      return {
+        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+      };
+    }
     default:
       return {
         content: [{ type: 'text', text: `Unknown tool: ${name}` }],
