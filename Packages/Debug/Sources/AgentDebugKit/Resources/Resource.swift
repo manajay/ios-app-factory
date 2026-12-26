@@ -19,7 +19,7 @@ public protocol MCPResourceHandler: AnyObject {
 public final class MCPResourceRegistry {
     
     private var resources: [String: MCPResourceHandler] = [:]
-    private var subscriptions: [String: Set<SubscriptionCallback>] = [:]
+    private var subscriptions: [String: [SubscriptionCallback]] = [:]
     
     public typealias SubscriptionCallback = (MCPResourceContent) -> Void
     
@@ -55,7 +55,7 @@ public final class MCPResourceRegistry {
         if subscriptions[uri] == nil {
             subscriptions[uri] = []
         }
-        subscriptions[uri]?.insert(callback)
+        subscriptions[uri]?.append(callback)
         return true
     }
     
@@ -69,16 +69,5 @@ public final class MCPResourceRegistry {
         for callback in callbacks {
             callback(content)
         }
-    }
-}
-
-// Make SubscriptionCallback hashable for Set storage
-extension MCPResourceRegistry.SubscriptionCallback: @retroactive Hashable {
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(ObjectIdentifier(self as AnyObject))
-    }
-    
-    public static func == (lhs: MCPResourceRegistry.SubscriptionCallback, rhs: MCPResourceRegistry.SubscriptionCallback) -> Bool {
-        return ObjectIdentifier(lhs as AnyObject) == ObjectIdentifier(rhs as AnyObject)
     }
 }

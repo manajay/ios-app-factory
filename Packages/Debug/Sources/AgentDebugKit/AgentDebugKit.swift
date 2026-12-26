@@ -9,6 +9,7 @@
 //   #endif
 
 import Foundation
+import NetworkInspector
 
 /// Agent Debug Kit - MCP server for iOS app runtime inspection
 public final class AgentDebugKit {

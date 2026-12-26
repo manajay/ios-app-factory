@@ -62,7 +62,7 @@ public final class ViewModifyTool: MCPToolHandler {
             
             // Frame
             if let frameStr = arguments?["frame"]?.stringValue {
-                let frame = NSRectFromString(frameStr)
+                let frame = NSCoder.cgRect(for: frameStr)
                 if !frame.equalTo(.zero) {
                     view.frame = frame
                     changes["frame"] = .string(frameStr)
@@ -264,7 +264,7 @@ public final class ViewAnimateTool: MCPToolHandler {
                     }
                     
                     if let frameStr = arguments?["frame"]?.stringValue {
-                        let frame = NSRectFromString(frameStr)
+                        let frame = NSCoder.cgRect(for: frameStr)
                         if !frame.equalTo(.zero) {
                             view.frame = frame
                         }

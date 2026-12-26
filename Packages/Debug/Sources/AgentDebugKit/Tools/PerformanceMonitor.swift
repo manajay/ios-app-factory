@@ -75,7 +75,7 @@ public final class PerformanceMetricsTool: MCPToolHandler {
 
         for i in 0..<Int(threadCount) {
             var threadInfo = thread_basic_info()
-            var threadInfoCount = mach_msg_type_number_t(THREAD_BASIC_INFO_COUNT)
+            var threadInfoCount = mach_msg_type_number_t(MemoryLayout<thread_basic_info>.size / MemoryLayout<integer_t>.size)
 
             let infoResult = withUnsafeMutablePointer(to: &threadInfo) {
                 $0.withMemoryRebound(to: integer_t.self, capacity: Int(threadInfoCount)) {
