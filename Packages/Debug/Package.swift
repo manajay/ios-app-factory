@@ -31,7 +31,7 @@ let package = Package(
         ),
         .target(
             name: "AgentDebugKit",
-            dependencies: [],
+            dependencies: ["NetworkInspector"],
             path: "Sources/AgentDebugKit"
         ),
         .testTarget(

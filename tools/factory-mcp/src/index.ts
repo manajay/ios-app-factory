@@ -575,6 +575,70 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         },
       },
     },
+    {
+      name: 'ios_app_network_query',
+      description: 'Query network requests from iOS app with filters for host, method, status code, etc.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          host_filter: { type: 'string', description: 'Filter by request host (partial match)' },
+          method: { type: 'string', description: 'Filter by HTTP method (GET, POST, etc.)' },
+          statusCode: { type: 'number', description: 'Filter by exact status code' },
+          failed: { type: 'boolean', description: 'Filter by success/failure' },
+          limit: { type: 'number', description: 'Maximum entries to return (default: 100)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_network_stats',
+      description: 'Get network statistics from iOS app (request counts, bytes transferred, breakdowns)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_network_detail',
+      description: 'Get detailed information about a specific network request (headers, body, timing)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          id: { type: 'string', description: 'Request ID (UUID)' },
+        },
+        required: ['id'],
+      },
+    },
+    {
+      name: 'ios_app_network_clear',
+      description: 'Clear all recorded network requests on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_network_toggle',
+      description: 'Enable or disable network request inspection on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          enabled: { type: 'boolean', description: 'True to enable, false to disable' },
+        },
+        required: ['enabled'],
+      },
+    },
   ],
 }));
 
@@ -674,6 +738,41 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     case 'ios_app_log_clear': {
       const client = new iOSAppClient(args?.host as string, args?.port as number);
       const result = await client.callTool('log_clear');
+      return { content: result.content };
+    }
+    case 'ios_app_network_query': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_query', {
+        host: args?.host_filter,
+        method: args?.method,
+        statusCode: args?.statusCode,
+        failed: args?.failed,
+        limit: args?.limit,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_network_stats': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_stats');
+      return { content: result.content };
+    }
+    case 'ios_app_network_detail': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_detail', {
+        id: args?.id,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_network_clear': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_clear');
+      return { content: result.content };
+    }
+    case 'ios_app_network_toggle': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_toggle', {
+        enabled: args?.enabled,
+      });
       return { content: result.content };
     }
     default:
