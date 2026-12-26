@@ -1,0 +1,459 @@
+{
+  "summary": {
+    "total_packages": 4,
+    "total_targets": 41,
+    "total_dependencies": 21
+  },
+  "hub_modules": [
+    {
+      "name": "ReactiveKit",
+      "package": "Core",
+      "in_degree": 5,
+      "dependencies": []
+    },
+    {
+      "name": "PlaybackProgress",
+      "package": "Media",
+      "in_degree": 3,
+      "dependencies": [
+        "MessageBus",
+        "Persistence"
+      ]
+    },
+    {
+      "name": "MessageBus",
+      "package": "Core",
+      "in_degree": 2,
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    {
+      "name": "VideoPlayerBackend",
+      "package": "Media",
+      "in_degree": 2,
+      "dependencies": [
+        "VideoCache",
+        "PlaybackProgress",
+        "PlaybackSync"
+      ]
+    },
+    {
+      "name": "Networking",
+      "package": "Core",
+      "in_degree": 1,
+      "dependencies": []
+    },
+    {
+      "name": "Persistence",
+      "package": "Core",
+      "in_degree": 1,
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    {
+      "name": "FileSystem",
+      "package": "Core",
+      "in_degree": 1,
+      "dependencies": []
+    },
+    {
+      "name": "Keychain",
+      "package": "Core",
+      "in_degree": 1,
+      "dependencies": []
+    },
+    {
+      "name": "DI",
+      "package": "Core",
+      "in_degree": 1,
+      "dependencies": []
+    },
+    {
+      "name": "VideoCache",
+      "package": "Media",
+      "in_degree": 1,
+      "dependencies": [
+        "FileSystem"
+      ]
+    }
+  ],
+  "dependency_depth": [
+    {
+      "name": "VideoPlayer",
+      "package": "Media",
+      "depth": 5,
+      "dependencies": [
+        "PlaybackProgress",
+        "VideoPlayerBackend",
+        "ColorManagement"
+      ]
+    },
+    {
+      "name": "SmartBackendFactory",
+      "package": "Media",
+      "depth": 5,
+      "dependencies": [
+        "VideoPlayerBackend"
+      ]
+    },
+    {
+      "name": "VideoPlayerBackend",
+      "package": "Media",
+      "depth": 4,
+      "dependencies": [
+        "VideoCache",
+        "PlaybackProgress",
+        "PlaybackSync"
+      ]
+    },
+    {
+      "name": "PlaybackSync",
+      "package": "Media",
+      "depth": 3,
+      "dependencies": [
+        "ReactiveKit",
+        "PlaybackProgress",
+        "MessageBus"
+      ]
+    },
+    {
+      "name": "PlaybackProgress",
+      "package": "Media",
+      "depth": 2,
+      "dependencies": [
+        "MessageBus",
+        "Persistence"
+      ]
+    },
+    {
+      "name": "Persistence",
+      "package": "Core",
+      "depth": 1,
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    {
+      "name": "MessageBus",
+      "package": "Core",
+      "depth": 1,
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    {
+      "name": "Localization",
+      "package": "Core",
+      "depth": 1,
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    {
+      "name": "StateMachine",
+      "package": "Core",
+      "depth": 1,
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    {
+      "name": "SecurityKit",
+      "package": "Core",
+      "depth": 1,
+      "dependencies": [
+        "Keychain",
+        "Networking"
+      ]
+    },
+    {
+      "name": "VideoCache",
+      "package": "Media",
+      "depth": 1,
+      "dependencies": [
+        "FileSystem"
+      ]
+    },
+    {
+      "name": "Components",
+      "package": "UI",
+      "depth": 1,
+      "dependencies": [
+        "DesignSystem"
+      ]
+    },
+    {
+      "name": "Router",
+      "package": "UI",
+      "depth": 1,
+      "dependencies": [
+        "DI"
+      ]
+    }
+  ],
+  "recommendations": [
+    {
+      "type": "hub_modules",
+      "priority": "high",
+      "title": "发现 2 个 Hub 模块",
+      "description": "这些模块被多个其他模块依赖，是架构的核心",
+      "modules": [
+        "ReactiveKit",
+        "PlaybackProgress"
+      ],
+      "suggestion": "保持现状，这些模块应该稳定且向后兼容"
+    },
+    {
+      "type": "isolated_modules",
+      "priority": "low",
+      "title": "发现 21 个孤立模块",
+      "description": "这些模块既没有依赖也不被依赖，可能是工具类或实验性代码",
+      "modules": [
+        "AppFactoryLogging",
+        "Analytics",
+        "CrashReporter",
+        "AppState",
+        "ResourceLoader",
+        "AOPKit",
+        "LaunchKit",
+        "WebSocketKit",
+        "ServiceRegistry",
+        "DebugPanel",
+        "NetworkInspector",
+        "PerformanceMonitor",
+        "VideoRecorder",
+        "VideoPreloader",
+        "BeautyFilter",
+        "ImageLoader",
+        "LayoutKit",
+        "AnimationKit",
+        "RichTextKit",
+        "SwipeKit",
+        "ShareKit"
+      ],
+      "suggestion": "考虑是否需要保留，或合并到其他模块"
+    },
+    {
+      "type": "deep_dependency_chains",
+      "priority": "medium",
+      "title": "发现 4 个深度依赖链",
+      "description": "这些模块的依赖链较深，可能影响编译时间和维护性",
+      "modules": [
+        "VideoPlayer",
+        "VideoPlayerBackend",
+        "SmartBackendFactory",
+        "PlaybackSync"
+      ],
+      "suggestion": "考虑引入接口层或依赖注入，减少直接依赖"
+    },
+    {
+      "type": "package_split",
+      "priority": "low",
+      "title": "考虑包拆分",
+      "description": "当前 4 个 Package 包含 41 个 target",
+      "suggestion": "当前结构可接受，等框架稳定后再考虑拆分"
+    }
+  ],
+  "dependency_graph": {
+    "Networking": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "AppFactoryLogging": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "Persistence": {
+      "package": "Core",
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    "FileSystem": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "Keychain": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "Analytics": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "DI": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "CrashReporter": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "AppState": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "ResourceLoader": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "ReactiveKit": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "MessageBus": {
+      "package": "Core",
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    "AOPKit": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "LaunchKit": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "Localization": {
+      "package": "Core",
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    "StateMachine": {
+      "package": "Core",
+      "dependencies": [
+        "ReactiveKit"
+      ]
+    },
+    "SecurityKit": {
+      "package": "Core",
+      "dependencies": [
+        "Keychain",
+        "Networking"
+      ]
+    },
+    "WebSocketKit": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "ServiceRegistry": {
+      "package": "Core",
+      "dependencies": []
+    },
+    "DebugPanel": {
+      "package": "Debug",
+      "dependencies": []
+    },
+    "NetworkInspector": {
+      "package": "Debug",
+      "dependencies": []
+    },
+    "PerformanceMonitor": {
+      "package": "Debug",
+      "dependencies": []
+    },
+    "VideoPlayer": {
+      "package": "Media",
+      "dependencies": [
+        "PlaybackProgress",
+        "VideoPlayerBackend",
+        "ColorManagement"
+      ]
+    },
+    "VideoPlayerBackend": {
+      "package": "Media",
+      "dependencies": [
+        "VideoCache",
+        "PlaybackProgress",
+        "PlaybackSync"
+      ]
+    },
+    "PlaybackProgress": {
+      "package": "Media",
+      "dependencies": [
+        "MessageBus",
+        "Persistence"
+      ]
+    },
+    "SmartBackendFactory": {
+      "package": "Media",
+      "dependencies": [
+        "VideoPlayerBackend"
+      ]
+    },
+    "VideoCache": {
+      "package": "Media",
+      "dependencies": [
+        "FileSystem"
+      ]
+    },
+    "PlaybackSync": {
+      "package": "Media",
+      "dependencies": [
+        "ReactiveKit",
+        "PlaybackProgress",
+        "MessageBus"
+      ]
+    },
+    "ColorManagement": {
+      "package": "Media",
+      "dependencies": []
+    },
+    "VideoRecorder": {
+      "package": "Media",
+      "dependencies": []
+    },
+    "VideoPreloader": {
+      "package": "Media",
+      "dependencies": []
+    },
+    "BeautyFilter": {
+      "package": "Media",
+      "dependencies": []
+    },
+    "DesignSystem": {
+      "package": "UI",
+      "dependencies": []
+    },
+    "Components": {
+      "package": "UI",
+      "dependencies": [
+        "DesignSystem"
+      ]
+    },
+    "ImageLoader": {
+      "package": "UI",
+      "dependencies": []
+    },
+    "Router": {
+      "package": "UI",
+      "dependencies": [
+        "DI"
+      ]
+    },
+    "LayoutKit": {
+      "package": "UI",
+      "dependencies": []
+    },
+    "AnimationKit": {
+      "package": "UI",
+      "dependencies": []
+    },
+    "RichTextKit": {
+      "package": "UI",
+      "dependencies": []
+    },
+    "SwipeKit": {
+      "package": "UI",
+      "dependencies": []
+    },
+    "ShareKit": {
+      "package": "UI",
+      "dependencies": []
+    }
+  }
+}

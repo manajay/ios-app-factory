@@ -47,26 +47,125 @@ public struct RouterNavigation {
     /// The source view controller (if any)
     public weak var sourceViewController: UIViewController?
 
-    public init(path: String, parameters: [String: String] = [:], source: UIViewController? = nil) {
+    /// Route metadata (e.g., requiresAuth, permissions)
+    public var metadata: RouteMetadata
+
+    public init(
+        path: String,
+        parameters: [String: String] = [:],
+        source: UIViewController? = nil,
+        metadata: RouteMetadata = RouteMetadata()
+    ) {
         self.path = path
         self.parameters = parameters
         self.sourceViewController = source
+        self.metadata = metadata
+    }
+
+    /// Convenience: whether this route requires authentication
+    public var requiresAuth: Bool {
+        get { metadata.requiresAuth }
+        set { metadata.requiresAuth = newValue }
+    }
+}
+
+/// Metadata for route requirements
+///
+/// Used by interceptors to make decisions about navigation.
+///
+/// Example:
+/// ```swift
+/// let navigation = RouterNavigation(
+///     path: "/profile",
+///     metadata: RouteMetadata(requiresAuth: true, requiredRole: "admin")
+/// )
+/// ```
+public struct RouteMetadata {
+    /// Whether this route requires authentication
+    public var requiresAuth: Bool = false
+
+    /// Required role/permission (if any)
+    public var requiredRole: String?
+
+    /// Feature flag key (for A/B testing interceptors)
+    public var featureFlag: String?
+
+    /// Custom attributes for extensibility
+    public var custom: [String: Any] = [:]
+
+    public init(
+        requiresAuth: Bool = false,
+        requiredRole: String? = nil,
+        featureFlag: String? = nil,
+        custom: [String: Any] = [:]
+    ) {
+        self.requiresAuth = requiresAuth
+        self.requiredRole = requiredRole
+        self.featureFlag = featureFlag
+        self.custom = custom
     }
 }
 
 /// Result of interceptor processing
+///
+/// Four-state model for route interception:
+/// - `.proceed`: Continue to destination
+/// - `.redirect`: Redirect to different path (e.g., gray release fallback)
+/// - `.suspend`: Pause navigation, resume later (e.g., login gate)
+/// - `.reject`: Block navigation entirely
+///
+/// Example - Login gate with suspend:
+/// ```swift
+/// class AuthInterceptor: RouterInterceptor {
+///     var priority: Int { 100 }
+///
+///     func intercept(navigation: RouterNavigation) -> InterceptorResult {
+///         guard navigation.requiresAuth else { return .proceed }
+///
+///         if AuthService.shared.isLoggedIn {
+///             return .proceed
+///         } else {
+///             return .suspend { resume in
+///                 LoginPresenter.show { success in
+///                     if success { resume() }
+///                 }
+///             }
+///         }
+///     }
+/// }
+/// ```
 public enum InterceptorResult {
     /// Continue to the destination
-    case `continue`
+    case proceed
 
-    /// Redirect to a different path
+    /// Redirect to a different path (e.g., gray release → Web fallback)
     case redirect(String)
 
-    /// Block navigation entirely
-    case block
+    /// Suspend navigation with resume callback (e.g., login gate)
+    /// The closure receives a `resume` function to call when ready to continue
+    case suspend((@escaping () -> Void) -> Void)
 
-    /// Block with a callback (e.g., show login sheet, then retry)
-    case blockWithCallback(() -> Void)
+    /// Reject navigation entirely
+    case reject
+}
+
+// MARK: - Backward Compatibility
+
+public extension InterceptorResult {
+    /// Alias for `.proceed`
+    static var `continue`: InterceptorResult { .proceed }
+
+    /// Alias for `.reject`
+    static var block: InterceptorResult { .reject }
+
+    /// Convert old `.blockWithCallback` to `.suspend`
+    static func blockWithCallback(_ callback: @escaping () -> Void) -> InterceptorResult {
+        .suspend { resume in
+            callback()
+            // Note: old API doesn't support resume, so we call it immediately
+            // New code should use .suspend directly
+        }
+    }
 }
 
 /// Extension to add interceptor support to DefaultRouter
@@ -108,17 +207,23 @@ public class InterceptorChain {
     }
 
     /// Process the chain and return the final result
+    ///
+    /// Interceptors are executed in priority order (highest first).
+    /// - `.proceed`: Continue to next interceptor
+    /// - `.redirect`: Return immediately with new path
+    /// - `.suspend`: Return immediately with suspend handler
+    /// - `.reject`: Return immediately, block navigation
     public func process() -> InterceptorResult {
         for interceptor in interceptors {
             let result = interceptor.intercept(navigation: navigation)
             switch result {
-            case .continue:
+            case .proceed:
                 continue
-            case .redirect, .block, .blockWithCallback:
+            case .redirect, .suspend, .reject:
                 return result
             }
         }
-        return .continue
+        return .proceed
     }
 }
 #endif
