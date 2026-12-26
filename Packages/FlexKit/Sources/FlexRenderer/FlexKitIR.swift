@@ -146,6 +146,20 @@ public struct NodeDescriptor: Codable, Sendable, Equatable {
         self.condition = condition
         self.loop = loop
     }
+
+    // Custom Codable to tolerate missing optional fields
+    private enum CodingKeys: String, CodingKey {
+        case type, props, children, condition, loop
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.type = try container.decode(String.self, forKey: .type)
+        self.props = try container.decodeIfPresent([String: IRValue].self, forKey: .props) ?? [:]
+        self.children = try container.decodeIfPresent([IRChild].self, forKey: .children) ?? []
+        self.condition = try container.decodeIfPresent(Expression.self, forKey: .condition)
+        self.loop = try container.decodeIfPresent(LoopDescriptor.self, forKey: .loop)
+    }
 }
 
 /// A child of a NodeDescriptor — either a nested node or a text string.
