@@ -1,6 +1,6 @@
 .PHONY: setup generate build test lint lint-deps lint-deps-json archive clean help
-.PHONY: build-telegram build-banking build-video build-all
-.PHONY: test-core test-ui test-media test-all
+.PHONY: build-telegram build-banking build-video build-flexkit-demo build-all
+.PHONY: test-core test-ui test-media test-flexkit test-all
 .PHONY: archive-telegram archive-banking archive-video
 .PHONY: agent-claim agent-done agent-status
 
@@ -74,13 +74,17 @@ build-banking:
 	@scripts/build.sh BankingApp Debug
 
 build-video:
-	@echo "Building ShortVideoApp..."
+	@echo "Building Short Video..."
 	@scripts/build.sh ShortVideoApp Debug
 
-build-all: build-telegram build-banking build-video
+build-flexkit-demo:
+	@echo "Building FlexKit Demo..."
+	@scripts/build.sh FlexKitDemo Debug
+
+build-all: build-telegram build-banking build-video build-flexkit-demo
 	@echo "All apps built."
 
-# Build all packages (macOS targets - Core, UI, Media)
+# Build all packages (macOS Targets - Core, UI, Media, FlexKit)
 build:
 	@echo "Building Core..."
 	swift build --package-path Packages/Core
@@ -88,6 +92,8 @@ build:
 	swift build --package-path Packages/UI
 	@echo "Building Media..."
 	swift build --package-path Packages/Media
+	@echo "Building FlexKit..."
+	swift build --package-path Packages/FlexKit
 	@echo "Build complete."
 
 # ─── Test ─────────────────────────────────────────────────────────
@@ -104,7 +110,11 @@ test-media:
 	@echo "Running Media tests..."
 	swift test --package-path Packages/Media
 
-test-all: test-core test-ui test-media
+test-flexkit:
+	@echo "Running FlexKit tests..."
+	swift test --package-path Packages/FlexKit
+
+test-all: test-core test-ui test-media test-flexkit
 	@echo "All tests complete."
 
 test: test-all
