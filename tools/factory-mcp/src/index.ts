@@ -539,6 +539,42 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         },
       },
     },
+    {
+      name: 'ios_app_log_query',
+      description: 'Query runtime logs from iOS app with filters for level, category, and limit',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          level: { type: 'string', enum: ['debug', 'info', 'warning', 'error', 'critical'], description: 'Minimum log level' },
+          category: { type: 'string', description: 'Filter by log category' },
+          limit: { type: 'number', description: 'Maximum entries to return (default: 100)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_log_stats',
+      description: 'Get log statistics from iOS app (entry counts by level and category)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_log_clear',
+      description: 'Clear all runtime log entries on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
   ],
 }));
 
@@ -620,6 +656,25 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       return {
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
       };
+    }
+    case 'ios_app_log_query': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('log_query', {
+        level: args?.level,
+        category: args?.category,
+        limit: args?.limit,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_log_stats': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('log_stats');
+      return { content: result.content };
+    }
+    case 'ios_app_log_clear': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('log_clear');
+      return { content: result.content };
     }
     default:
       return {
