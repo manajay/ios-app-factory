@@ -370,13 +370,374 @@ def run_lint(project_root: Path, package_filter: Optional[str] = None) -> Tuple[
     return all_violations, stats
 
 
+def show_architecture(project_root: Path, as_json: bool = False):
+    """显示项目架构概览"""
+    packages_dir = project_root / 'Packages'
+    apps_dir = project_root / 'Apps'
+    
+    all_targets = []
+    
+    # 解析 Packages/
+    if packages_dir.exists():
+        for package_dir in sorted(packages_dir.iterdir()):
+            if not package_dir.is_dir():
+                continue
+            package_swift = package_dir / 'Package.swift'
+            if not package_swift.exists():
+                continue
+            package_name, targets, _ = parse_package_swift(package_swift)
+            all_targets.extend(targets)
+    
+    # 解析 Apps/
+    if apps_dir.exists():
+        for app_dir in sorted(apps_dir.iterdir()):
+            if not app_dir.is_dir():
+                continue
+            # Apps 下可能是 .xcodeproj，暂时跳过
+            pass
+    
+    # 分类模块
+    categories = {
+        'Foundation': [],  # 纯工具，无 UI
+        'Core': [],        # 核心业务逻辑
+        'Shared': [],      # 跨功能共享
+        'Feature': [],     # 具体功能
+        'Debug': [],       # 调试工具
+        'Test': [],        # 测试目标
+    }
+    
+    for t in all_targets:
+        if t.is_test:
+            categories['Test'].append(t.name)
+        elif 'Debug' in t.name or 'Inspector' in t.name:
+            categories['Debug'].append(t.name)
+        elif t.name.endswith('Utils') or t.name.endswith('Helpers'):
+            categories['Foundation'].append(t.name)
+        elif t.name.endswith('Core') or t.name.endswith('Kit'):
+            categories['Core'].append(t.name)
+        elif t.name.startswith('Shared'):
+            categories['Shared'].append(t.name)
+        else:
+            categories['Feature'].append(t.name)
+    
+    # 构建依赖图
+    dep_graph = {}
+    all_names = {t.name for t in all_targets}
+    for t in all_targets:
+        if not t.is_test:
+            dep_graph[t.name] = sorted(t.dependencies & all_names)
+    
+    if as_json:
+        output = {
+            'categories': categories,
+            'dependency_graph': dep_graph,
+            'stats': {
+                'total_modules': len(all_targets),
+                'by_category': {k: len(v) for k, v in categories.items()}
+            }
+        }
+        print(json.dumps(output, indent=2))
+    else:
+        print("=" * 60)
+        print("iOS App Factory - 架构概览")
+        print("=" * 60)
+        print()
+        
+        for category, modules in categories.items():
+            if modules:
+                print(f"📦 {category} ({len(modules)})")
+                for m in sorted(modules):
+                    print(f"   • {m}")
+                print()
+        
+        print("=" * 60)
+        print("依赖关系图")
+        print("=" * 60)
+        print()
+        
+        for module, deps in sorted(dep_graph.items()):
+            if deps:
+                print(f"{module} → {', '.join(deps)}")
+        
+        print()
+        print(f"总计: {len(all_targets)} 个模块")
+
+
+def show_module_detail(project_root: Path, module_name: str, as_json: bool = False):
+    """显示模块详情"""
+    packages_dir = project_root / 'Packages'
+    
+    all_targets = []
+    
+    # 解析所有 Package.swift
+    if packages_dir.exists():
+        for package_dir in sorted(packages_dir.iterdir()):
+            if not package_dir.is_dir():
+                continue
+            package_swift = package_dir / 'Package.swift'
+            if not package_swift.exists():
+                continue
+            package_name, targets, _ = parse_package_swift(package_swift)
+            all_targets.extend(targets)
+    
+    # 查找目标模块
+    target = None
+    for t in all_targets:
+        if t.name == module_name:
+            target = t
+            break
+    
+    if not target:
+        print(f"❌ 模块 '{module_name}' 未找到")
+        sys.exit(1)
+    
+    # 查找被哪些模块依赖
+    all_names = {t.name for t in all_targets}
+    depended_by = []
+    for t in all_targets:
+        if not t.is_test and target.name in t.dependencies:
+            depended_by.append(t.name)
+    
+    # 查找模块的 README 或描述
+    package_dir = packages_dir / target.package
+    readme_path = package_dir / 'README.md'
+    description = ""
+    if readme_path.exists():
+        try:
+            content = readme_path.read_text()
+            # 提取第一行非空非标题文本
+            for line in content.split('\n'):
+                line = line.strip()
+                if line and not line.startswith('#'):
+                    description = line
+                    break
+        except Exception:
+            pass
+    
+    if as_json:
+        output = {
+            'name': target.name,
+            'package': target.package,
+            'path': target.path,
+            'description': description,
+            'dependencies': sorted(target.dependencies & all_names),
+            'external_deps': sorted(target.external_deps),
+            'depended_by': sorted(depended_by),
+            'is_test': target.is_test
+        }
+        print(json.dumps(output, indent=2))
+    else:
+        print("=" * 60)
+        print(f"模块详情: {target.name}")
+        print("=" * 60)
+        print()
+        
+        if description:
+            print(f"📝 描述: {description}")
+            print()
+        
+        print(f"📦 所属包: {target.package}")
+        print(f"📂 路径: {target.path}")
+        print()
+        
+        deps = sorted(target.dependencies & all_names)
+        if deps:
+            print(f"🔗 依赖 ({len(deps)}):")
+            for d in deps:
+                print(f"   • {d}")
+        else:
+            print("🔗 依赖: 无")
+        print()
+        
+        ext_deps = sorted(target.external_deps)
+        if ext_deps:
+            print(f"📚 外部依赖 ({len(ext_deps)}):")
+            for d in ext_deps:
+                print(f"   • {d}")
+            print()
+        
+        if depended_by:
+            print(f"👆 被依赖 ({len(depended_by)}):")
+            for d in sorted(depended_by):
+                print(f"   • {d}")
+        else:
+            print("👆 被依赖: 无")
+
+
+def suggest_module_location(project_root: Path, feature_description: str, as_json: bool = False):
+    """建议功能放置位置"""
+    packages_dir = project_root / 'Packages'
+    
+    all_targets = []
+    
+    # 解析所有 Package.swift
+    if packages_dir.exists():
+        for package_dir in sorted(packages_dir.iterdir()):
+            if not package_dir.is_dir():
+                continue
+            package_swift = package_dir / 'Package.swift'
+            if not package_swift.exists():
+                continue
+            package_name, targets, _ = parse_package_swift(package_swift)
+            all_targets.extend(targets)
+    
+    # 分析功能描述，判断性质
+    feature_lower = feature_description.lower()
+    
+    # 判断规则
+    is_ui = any(kw in feature_lower for kw in ['界面', 'ui', 'view', '页面', '展示', '显示', '界面', '视图'])
+    is_logic = any(kw in feature_lower for kw in ['逻辑', 'logic', '处理', '计算', '分析'])
+    is_util = any(kw in feature_lower for kw in ['工具', 'util', 'helper', '辅助', '格式化'])
+    is_debug = any(kw in feature_lower for kw in ['调试', 'debug', '测试', 'inspect', '诊断'])
+    is_network = any(kw in feature_lower for kw in ['网络', 'network', 'api', 'http', '请求'])
+    is_data = any(kw in feature_lower for kw in ['数据', 'data', 'model', '存储', '数据库'])
+    
+    # 建议逻辑
+    suggestions = []
+    
+    if is_debug:
+        # 调试功能 → Debug 包
+        debug_modules = [t.name for t in all_targets if 'Debug' in t.name or 'Inspector' in t.name]
+        if debug_modules:
+            suggestions.append({
+                'module': debug_modules[0],
+                'reason': '调试/诊断功能应该放在 Debug 模块',
+                'confidence': 'high'
+            })
+        else:
+            suggestions.append({
+                'module': '新建 Debug 模块',
+                'reason': '未找到现有 Debug 模块，建议新建',
+                'confidence': 'medium'
+            })
+    
+    elif is_util:
+        # 工具功能 → Foundation 层
+        util_modules = [t.name for t in all_targets if t.name.endswith('Utils') or t.name.endswith('Helpers')]
+        if util_modules:
+            suggestions.append({
+                'module': util_modules[0],
+                'reason': '工具/辅助功能应该放在 Foundation 层',
+                'confidence': 'high'
+            })
+        else:
+            suggestions.append({
+                'module': '新建 Utils 模块',
+                'reason': '未找到现有工具模块，建议新建',
+                'confidence': 'medium'
+            })
+    
+    elif is_ui:
+        # UI 功能 → Feature 层（独立 UI 模块）
+        suggestions.append({
+            'module': f'新建 {feature_description.split()[0]}UI 模块',
+            'reason': 'UI 功能应该放在独立的 UI 模块，不依赖其他 UI 模块',
+            'confidence': 'high'
+        })
+        suggestions.append({
+            'module': '参考架构原则',
+            'reason': 'UI 模块之间不能互相依赖，通过 Hook 实现松耦合',
+            'confidence': 'info'
+        })
+    
+    elif is_network or is_data:
+        # 网络/数据功能 → Core 层
+        core_modules = [t.name for t in all_targets if t.name.endswith('Core') or t.name.endswith('Kit')]
+        if core_modules:
+            suggestions.append({
+                'module': core_modules[0],
+                'reason': '网络/数据功能属于核心业务逻辑，应该放在 Core 层',
+                'confidence': 'high'
+            })
+        else:
+            suggestions.append({
+                'module': '新建 Core 模块',
+                'reason': '未找到现有 Core 模块，建议新建',
+                'confidence': 'medium'
+            })
+    
+    else:
+        # 默认建议
+        suggestions.append({
+            'module': '需要进一步分析',
+            'reason': '无法从描述判断功能性质，建议提供更多细节',
+            'confidence': 'low'
+        })
+    
+    # 通用建议
+    suggestions.append({
+        'module': '架构原则',
+        'reason': '依赖方向：App → Feature → Shared → Core → Foundation',
+        'confidence': 'info'
+    })
+    suggestions.append({
+        'module': '架构原则',
+        'reason': 'UI 模块之间不能互相依赖',
+        'confidence': 'info'
+    })
+    
+    if as_json:
+        output = {
+            'feature': feature_description,
+            'analysis': {
+                'is_ui': is_ui,
+                'is_logic': is_logic,
+                'is_util': is_util,
+                'is_debug': is_debug,
+                'is_network': is_network,
+                'is_data': is_data
+            },
+            'suggestions': suggestions
+        }
+        print(json.dumps(output, indent=2))
+    else:
+        print("=" * 60)
+        print(f"功能放置建议: {feature_description}")
+        print("=" * 60)
+        print()
+        
+        print("🔍 功能分析:")
+        print(f"   UI 功能: {'✓' if is_ui else '✗'}")
+        print(f"   业务逻辑: {'✓' if is_logic else '✗'}")
+        print(f"   工具/辅助: {'✓' if is_util else '✗'}")
+        print(f"   调试/诊断: {'✓' if is_debug else '✗'}")
+        print(f"   网络/API: {'✓' if is_network else '✗'}")
+        print(f"   数据/存储: {'✓' if is_data else '✗'}")
+        print()
+        
+        print("💡 建议:")
+        for i, s in enumerate(suggestions, 1):
+            confidence_icon = {'high': '🟢', 'medium': '🟡', 'low': '🔴', 'info': 'ℹ️'}.get(s['confidence'], '⚪')
+            print(f"   {i}. {confidence_icon} {s['module']}")
+            print(f"      理由: {s['reason']}")
+        print()
+
+
 def main():
     parser = argparse.ArgumentParser(description='ios-app-factory dependency linter')
     parser.add_argument('--json', action='store_true', help='Output as JSON')
     parser.add_argument('--package', type=str, help='Only check specific package')
+    parser.add_argument('--architecture', action='store_true', help='Show architecture overview')
+    parser.add_argument('--module', type=str, help='Show module details')
+    parser.add_argument('--suggest', type=str, help='Suggest module location for a feature')
     args = parser.parse_args()
     
     project_root = Path(__file__).parent.parent
+    
+    # 处理新参数
+    if args.architecture:
+        show_architecture(project_root, args.json)
+        sys.exit(0)
+    
+    if args.module:
+        show_module_detail(project_root, args.module, args.json)
+        sys.exit(0)
+    
+    if args.suggest:
+        suggest_module_location(project_root, args.suggest, args.json)
+        sys.exit(0)
+    
+    # 原有的依赖检查逻辑
     violations, stats = run_lint(project_root, args.package)
     
     if args.json:
