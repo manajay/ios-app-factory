@@ -35,6 +35,9 @@ help:
 	@echo "Other:"
 	@echo "  make lint            - Run SwiftLint"
 	@echo "  make lint-deps       - Check dependency rules"
+	@echo "  make sentinel-quick  - Quick regression check (lint + build)"
+	@echo "  make sentinel-full   - Full regression check (lint + build + test)"
+	@echo "  make sentinel-benchmark - Performance benchmark"
 	@echo "  make agent-claim     - Claim a task (TASK=... AGENT=...)"
 	@echo "  make agent-done      - Complete a task (TASK=... COMMIT=... EVIDENCE=...)"
 	@echo "  make agent-status    - Show task status"
@@ -137,6 +140,17 @@ lint-deps:
 
 lint-deps-json:
 	@python3 scripts/lint-deps.py --json
+
+# ─── Sentinel (回归检查) ──────────────────────────────────────────
+
+sentinel-quick:
+	@./scripts/sentinel.sh --quick
+
+sentinel-full:
+	@./scripts/sentinel.sh --full
+
+sentinel-benchmark:
+	@./scripts/sentinel.sh --benchmark
 
 # ─── Agent Coordination ───────────────────────────────────────────
 

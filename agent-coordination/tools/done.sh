@@ -17,12 +17,24 @@ fi
 # 获取脚本所在目录
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COORD_DIR="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$(dirname "$COORD_DIR")"
 CLAIM_DIR="$COORD_DIR/claims"
 
 CLAIM_FILE="$CLAIM_DIR/$TASK_ID.md"
 
 if [ ! -f "$CLAIM_FILE" ]; then
     echo "❌ Task $TASK_ID not claimed"
+    exit 1
+fi
+
+# 运行回归检查
+echo "🔍 Running regression check..."
+cd "$PROJECT_ROOT"
+if ./scripts/sentinel.sh --quick > /tmp/sentinel-output.txt 2>&1; then
+    echo "✅ Regression check passed"
+else
+    echo "❌ Regression check failed"
+    cat /tmp/sentinel-output.txt
     exit 1
 fi
 
