@@ -13,6 +13,7 @@ import { promisify } from 'util';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { permissionManager, PermissionLevel } from './permissions.js';
 
 const execAsync = promisify(exec);
 const __filename = fileURLToPath(import.meta.url);
@@ -299,6 +300,62 @@ async function workflowStatus() {
   }
 }
 
+// Tool: get_permissions
+async function getPermissions() {
+  await permissionManager.init();
+  const permissions = permissionManager.getPermissions();
+  const configPath = permissionManager.getConfigPath();
+  
+  return {
+    content: [
+      {
+        type: 'text',
+        text: JSON.stringify({
+          permissions,
+          configPath,
+          description: 'Permission levels: allow (auto-approve), ask (requires confirmation), never (blocked)',
+        }, null, 2),
+      },
+    ],
+  };
+}
+
+// Tool: update_permissions
+async function updatePermissions(newPermissions: any) {
+  await permissionManager.init();
+  
+  try {
+    await permissionManager.updatePermissions(newPermissions);
+    const updated = permissionManager.getPermissions();
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: true,
+            permissions: updated,
+            message: 'Permissions updated successfully',
+          }, null, 2),
+        },
+      ],
+    };
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          }, null, 2),
+        },
+      ],
+      isError: true,
+    };
+  }
+}
+
 // List tools
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
@@ -379,12 +436,58 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         properties: {},
       },
     },
+    {
+      name: 'get_permissions',
+      description: 'Get current permission configuration',
+      inputSchema: {
+        type: 'object',
+        properties: {},
+      },
+    },
+    {
+      name: 'update_permissions',
+      description: 'Update permission configuration (allow/ask/never)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          permissions: {
+            type: 'object',
+            description: 'Permission updates (e.g., {"writeCode": "allow", "deploy": "ask"})',
+            properties: {
+              readCode: { type: 'string', enum: ['allow', 'ask', 'never'] },
+              writeCode: { type: 'string', enum: ['allow', 'ask', 'never'] },
+              runTests: { type: 'string', enum: ['allow', 'ask', 'never'] },
+              build: { type: 'string', enum: ['allow', 'ask', 'never'] },
+              deploy: { type: 'string', enum: ['allow', 'ask', 'never'] },
+              network: { type: 'string', enum: ['allow', 'ask', 'never'] },
+              fileSystem: { type: 'string', enum: ['allow', 'ask', 'never'] },
+            },
+          },
+        },
+        required: ['permissions'],
+      },
+    },
   ],
 }));
 
 // Call tool
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
+  
+  // 初始化权限管理器
+  await permissionManager.init();
+  
+  // 检查权限
+  const hasPermission = await permissionManager.requestToolPermission(name);
+  if (!hasPermission) {
+    return {
+      content: [{ 
+        type: 'text', 
+        text: `Permission denied for tool '${name}'. Check ${permissionManager.getConfigPath()} to update permissions.` 
+      }],
+      isError: true,
+    };
+  }
   
   switch (name) {
     case 'list_modules':
@@ -401,6 +504,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       return await dependencyAudit();
     case 'workflow_status':
       return await workflowStatus();
+    case 'get_permissions':
+      return await getPermissions();
+    case 'update_permissions':
+      return await updatePermissions(args?.permissions as any);
     default:
       return {
         content: [{ type: 'text', text: `Unknown tool: ${name}` }],
