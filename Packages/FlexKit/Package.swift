@@ -10,7 +10,10 @@ let package = Package(
     ],
     products: [
         .library(name: "FlexRuntime", targets: ["FlexRuntime"]),
-        .library(name: "FlexBridge", targets: ["FlexBridge"])
+        .library(name: "FlexBridge", targets: ["FlexBridge"]),
+        .library(name: "AgentRuntime", targets: ["AgentRuntime"]),
+        .library(name: "CodeWorkspace", targets: ["CodeWorkspace"]),
+        .library(name: "PreviewEngine", targets: ["PreviewEngine"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -56,6 +59,62 @@ let package = Package(
                 .product(name: "GRDB", package: "GRDB.swift")
             ],
             path: "Tests/FlexBridgeTests",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+
+        // MARK: - AgentRuntime (LLM client + Agent workflow)
+        .target(
+            name: "AgentRuntime",
+            dependencies: [
+                .product(name: "Alamofire", package: "Alamofire")
+            ],
+            path: "Sources/AgentRuntime",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+        .testTarget(
+            name: "AgentRuntimeTests",
+            dependencies: ["AgentRuntime"],
+            path: "Tests/AgentRuntimeTests",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+
+        // MARK: - CodeWorkspace (File management + version control)
+        .target(
+            name: "CodeWorkspace",
+            dependencies: [],
+            path: "Sources/CodeWorkspace",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+        .testTarget(
+            name: "CodeWorkspaceTests",
+            dependencies: ["CodeWorkspace"],
+            path: "Tests/CodeWorkspaceTests",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+
+        // MARK: - PreviewEngine (JSON-based UI rendering)
+        .target(
+            name: "PreviewEngine",
+            dependencies: [],
+            path: "Sources/PreviewEngine",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+        .testTarget(
+            name: "PreviewEngineTests",
+            dependencies: ["PreviewEngine"],
+            path: "Tests/PreviewEngineTests",
             swiftSettings: [
                 .swiftLanguageMode(.v5)
             ]

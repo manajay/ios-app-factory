@@ -22,8 +22,24 @@ struct FlexKitDemoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MainTabView()
                 .environmentObject(appState)
+        }
+    }
+}
+
+struct MainTabView: View {
+    var body: some View {
+        TabView {
+            ContentView()
+                .tabItem {
+                    Label("Runtime", systemImage: "play.circle")
+                }
+
+            AgentIDEView()
+                .tabItem {
+                    Label("AgentIDE", systemImage: "wand.and.stars")
+                }
         }
     }
 }
