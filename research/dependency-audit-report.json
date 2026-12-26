@@ -113,9 +113,9 @@
       "package": "Media",
       "depth": 3,
       "dependencies": [
-        "MessageBus",
+        "ReactiveKit",
         "PlaybackProgress",
-        "ReactiveKit"
+        "MessageBus"
       ]
     },
     {
@@ -164,8 +164,8 @@
       "package": "Core",
       "depth": 1,
       "dependencies": [
-        "Networking",
-        "Keychain"
+        "Keychain",
+        "Networking"
       ]
     },
     {
@@ -332,8 +332,8 @@
     "SecurityKit": {
       "package": "Core",
       "dependencies": [
-        "Networking",
-        "Keychain"
+        "Keychain",
+        "Networking"
       ]
     },
     "WebSocketKit": {
@@ -394,9 +394,9 @@
     "PlaybackSync": {
       "package": "Media",
       "dependencies": [
-        "MessageBus",
+        "ReactiveKit",
         "PlaybackProgress",
-        "ReactiveKit"
+        "MessageBus"
       ]
     },
     "ColorManagement": {
