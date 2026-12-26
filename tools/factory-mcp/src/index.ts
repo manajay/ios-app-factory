@@ -639,6 +639,135 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         required: ['enabled'],
       },
     },
+    // Performance monitoring tools
+    {
+      name: 'ios_app_performance_metrics',
+      description: 'Get real-time performance metrics (FPS, CPU, memory) from iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          duration: { type: 'number', description: 'Sample duration in milliseconds (default: 1000)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_fps_start',
+      description: 'Start FPS monitoring on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_fps_stop',
+      description: 'Stop FPS monitoring on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_fps_history',
+      description: 'Get FPS history from iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          limit: { type: 'number', description: 'Number of samples to return (default: 60)' },
+        },
+      },
+    },
+    // Network mock tools
+    {
+      name: 'ios_app_network_mock_add',
+      description: 'Add a mock rule for network requests on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          url: { type: 'string', description: 'URL pattern to match (supports wildcards: *)' },
+          method: { type: 'string', description: 'HTTP method (GET, POST, etc.)' },
+          statusCode: { type: 'number', description: 'Response status code (default: 200)' },
+          responseBody: { type: 'string', description: 'Response body (JSON or text)' },
+          responseHeaders: { type: 'object', description: 'Response headers' },
+          delay: { type: 'number', description: 'Response delay in seconds (default: 0)' },
+          enabled: { type: 'boolean', description: 'Whether the rule is enabled (default: true)' },
+        },
+        required: ['url'],
+      },
+    },
+    {
+      name: 'ios_app_network_mock_list',
+      description: 'List all mock rules on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_network_mock_remove',
+      description: 'Remove a mock rule by ID on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          id: { type: 'string', description: 'Rule ID (UUID)' },
+        },
+        required: ['id'],
+      },
+    },
+    {
+      name: 'ios_app_network_mock_toggle',
+      description: 'Enable or disable a mock rule on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          id: { type: 'string', description: 'Rule ID (UUID) - omit to toggle all' },
+          enabled: { type: 'boolean', description: 'True to enable, false to disable' },
+        },
+        required: ['enabled'],
+      },
+    },
+    {
+      name: 'ios_app_network_mock_clear',
+      description: 'Clear all mock rules on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_network_mock_enable',
+      description: 'Enable or disable mock interception globally on iOS app',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          enabled: { type: 'boolean', description: 'True to enable, false to disable' },
+        },
+        required: ['enabled'],
+      },
+    },
   ],
 }));
 
@@ -771,6 +900,77 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     case 'ios_app_network_toggle': {
       const client = new iOSAppClient(args?.host as string, args?.port as number);
       const result = await client.callTool('network_toggle', {
+        enabled: args?.enabled,
+      });
+      return { content: result.content };
+    }
+    // Performance monitoring tools
+    case 'ios_app_performance_metrics': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('performance_metrics', {
+        duration: args?.duration,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_fps_start': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('fps_start');
+      return { content: result.content };
+    }
+    case 'ios_app_fps_stop': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('fps_stop');
+      return { content: result.content };
+    }
+    case 'ios_app_fps_history': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('fps_history', {
+        limit: args?.limit,
+      });
+      return { content: result.content };
+    }
+    // Network mock tools
+    case 'ios_app_network_mock_add': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_mock_add', {
+        url: args?.url,
+        method: args?.method,
+        statusCode: args?.statusCode,
+        responseBody: args?.responseBody,
+        responseHeaders: args?.responseHeaders,
+        delay: args?.delay,
+        enabled: args?.enabled,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_network_mock_list': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_mock_list');
+      return { content: result.content };
+    }
+    case 'ios_app_network_mock_remove': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_mock_remove', {
+        id: args?.id,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_network_mock_toggle': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_mock_toggle', {
+        id: args?.id,
+        enabled: args?.enabled,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_network_mock_clear': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_mock_clear');
+      return { content: result.content };
+    }
+    case 'ios_app_network_mock_enable': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('network_mock_enable', {
         enabled: args?.enabled,
       });
       return { content: result.content };
