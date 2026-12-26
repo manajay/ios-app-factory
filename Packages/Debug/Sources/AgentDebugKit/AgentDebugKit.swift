@@ -44,6 +44,9 @@ public final class AgentDebugKit {
         guard !isRunning else { return }
         
         #if DEBUG
+        // Enable network inspection
+        NetworkInspector.shared.enable()
+        
         httpServer = HTTPServer(port: port) { [weak self] request in
             return self?.server.handleRequest(request) ?? HTTPResponse.error(500, "Server not initialized")
         }
@@ -89,6 +92,11 @@ public final class AgentDebugKit {
         server.registerTool(LogQueryTool())
         server.registerTool(LogStatsTool())
         server.registerTool(LogClearTool())
+        server.registerTool(NetworkQueryTool())
+        server.registerTool(NetworkStatsTool())
+        server.registerTool(NetworkDetailTool())
+        server.registerTool(NetworkClearTool())
+        server.registerTool(NetworkToggleTool())
     }
     
     private func registerBuiltinResources() {
