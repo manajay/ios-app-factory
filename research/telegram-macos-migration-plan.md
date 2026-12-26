@@ -1130,7 +1130,105 @@ vim ~/.factory-mcp/permissions.json
 
 ---
 
-## 八、Phase 5: 回归检查与性能基准
+## Phase 5: 回归检查与性能基准（2026-12-26 完成）
+
+### 5.1 设计原则
+
+**符合项目实际**，不照搬 Telegram macOS 的复杂实现：
+- Telegram macOS 有 90+ packages、Loom UI 引擎、screen-lab 性能测试
+- ios-app-factory 有 4 packages、41 targets、标准 SPM 构建
+
+**实际需要的回归检查：**
+1. 依赖规则检查（lint-deps.py）
+2. 组件反模式检查（check-component-anti-patterns.sh）
+3. 编译检查（make build）
+4. 测试检查（make test）
+
+**实际需要的性能基准：**
+1. 编译时间测量
+2. 模块数量统计
+3. 依赖违规统计
+4. 代码行数统计
+
+### 5.2 交付物
+
+| 文件 | Commit | 说明 |
+|------|--------|------|
+| `scripts/sentinel.sh` | 8a5668e | 回归检查脚本 |
+| `Makefile` | 8a5668e | 添加 sentinel-quick/full/benchmark |
+| `agent-coordination/tools/done.sh` | 8a5668e | 集成回归检查 |
+
+### 5.3 实现功能
+
+| 功能 | 命令 | 说明 |
+|------|------|------|
+| 快速检查 | `make sentinel-quick` | lint-deps + 编译（开发前） |
+| 完整检查 | `make sentinel-full` | lint-deps + 编译 + 测试（提交前） |
+| 性能基准 | `make sentinel-benchmark` | 测量编译时间、模块数量、代码统计 |
+| 自动检查 | `done.sh` | 完成任务时自动运行快速检查 |
+
+### 5.4 性能基准测试结果
+
+```
+=========================================
+  性能基准测试
+=========================================
+
+[INFO] 依赖审计...
+  - Package 数量: 4
+  - Target 数量: 41
+  - 违规数量: 15
+
+[INFO] 测量编译时间...
+  - 完整编译时间: 57s
+
+[INFO] 代码统计...
+  - Swift 文件: 252
+  - Swift 代码行: 34327
+
+=========================================
+  健康度评估
+=========================================
+
+[PASS] 编译时间良好 (< 2min)
+[WARN] 模块数量较多 (30-60)
+[WARN] 发现 15 个依赖违规
+```
+
+### 5.5 使用方式
+
+```bash
+# 开发前快速检查
+make sentinel-quick
+
+# 提交前完整检查
+make sentinel-full
+
+# 性能基准测试
+make sentinel-benchmark
+
+# Agent 完成任务时自动检查
+./agent-coordination/tools/done.sh TASK-001 abc123 "test passed"
+```
+
+### 5.6 与 Telegram macOS 的对比
+
+| 特性 | Telegram macOS | ios-app-factory |
+|------|---------------|----------------|
+| 回归检查 | sentinel.sh（复杂，bisect） | sentinel.sh（简单，lint + build） |
+| 性能测试 | screen-lab（UI 渲染） | 编译时间 + 代码统计 |
+| 依赖检查 | lint-deps（90+ packages） | lint-deps（4 packages） |
+| 集成方式 | Agent 协调系统 | Agent 协调系统（done.sh） |
+
+**关键差异：**
+- Telegram macOS 需要 bisect 定位回归问题（90+ packages 复杂依赖）
+- ios-app-factory 只需要快速检查（4 packages 简单依赖）
+- Telegram macOS 需要 UI 性能测试（Loom 引擎）
+- ios-app-factory 只需要编译时间测量（标准 SPM）
+
+---
+
+## 九、实施总结
 
 ### 8.1 Sentinel 回归检查
 
