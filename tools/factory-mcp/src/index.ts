@@ -881,6 +881,91 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         required: ['id'],
       },
     },
+    // Security tools
+    {
+      name: 'ios_app_permission_check',
+      description: 'Check permission status for system capabilities (camera, location, contacts, etc.)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          capability: { type: 'string', description: 'Specific capability to check (omit to check all)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_permission_preflight',
+      description: 'Check if required permissions are available before executing a tool',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          toolName: { type: 'string', description: 'Name of the tool to check permissions for' },
+        },
+        required: ['toolName'],
+      },
+    },
+    {
+      name: 'ios_app_sandbox_validate',
+      description: 'Validate if a file path is safe and within the app sandbox',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          path: { type: 'string', description: 'File path to validate' },
+        },
+        required: ['path'],
+      },
+    },
+    {
+      name: 'ios_app_sandbox_paths',
+      description: 'List all accessible sandbox paths (documents, caches, temporary, bundle)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    // Log streaming tools
+    {
+      name: 'ios_app_log_stream_start',
+      description: 'Start real-time log streaming via WebSocket',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          wsPort: { type: 'number', description: 'WebSocket port (default: 50068)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_log_stream_stop',
+      description: 'Stop real-time log streaming',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_log_stream_status',
+      description: 'Get real-time log streaming status',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+        },
+      },
+    },
   ],
 }));
 
@@ -1159,6 +1244,51 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         delay: args?.delay,
         curve: args?.curve,
       });
+      return { content: result.content };
+    }
+    // Security tools
+    case 'ios_app_permission_check': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('permission_check', {
+        capability: args?.capability,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_permission_preflight': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('permission_preflight', {
+        toolName: args?.toolName,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_sandbox_validate': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('sandbox_validate', {
+        path: args?.path,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_sandbox_paths': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('sandbox_paths');
+      return { content: result.content };
+    }
+    // Log streaming tools
+    case 'ios_app_log_stream_start': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('log_stream_start', {
+        port: args?.wsPort,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_log_stream_stop': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('log_stream_stop');
+      return { content: result.content };
+    }
+    case 'ios_app_log_stream_status': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('log_stream_status');
       return { content: result.content };
     }
     default:
