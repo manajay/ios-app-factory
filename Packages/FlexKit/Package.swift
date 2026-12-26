@@ -11,6 +11,7 @@ let package = Package(
     products: [
         .library(name: "FlexRuntime", targets: ["FlexRuntime"]),
         .library(name: "FlexBridge", targets: ["FlexBridge"]),
+        .library(name: "FlexRenderer", targets: ["FlexRenderer"]),
         .library(name: "AgentRuntime", targets: ["AgentRuntime"]),
         .library(name: "CodeWorkspace", targets: ["CodeWorkspace"]),
         .library(name: "PreviewEngine", targets: ["PreviewEngine"])
@@ -38,11 +39,30 @@ let package = Package(
             ]
         ),
 
-        // MARK: - FlexBridge (5 core Bridge APIs)
+        // MARK: - FlexRenderer (JSON IR → SwiftUI interpreter)
+        .target(
+            name: "FlexRenderer",
+            dependencies: [],
+            path: "Sources/FlexRenderer",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+        .testTarget(
+            name: "FlexRendererTests",
+            dependencies: ["FlexRenderer"],
+            path: "Tests/FlexRendererTests",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+
+        // MARK: - FlexBridge (5 core Bridge APIs + RenderBridge)
         .target(
             name: "FlexBridge",
             dependencies: [
                 "FlexRuntime",
+                "FlexRenderer",
                 .product(name: "Alamofire", package: "Alamofire"),
                 .product(name: "GRDB", package: "GRDB.swift")
             ],
@@ -56,6 +76,7 @@ let package = Package(
             dependencies: [
                 "FlexBridge",
                 "FlexRuntime",
+                "FlexRenderer",
                 .product(name: "GRDB", package: "GRDB.swift")
             ],
             path: "Tests/FlexBridgeTests",
