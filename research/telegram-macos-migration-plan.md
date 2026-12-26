@@ -890,6 +890,59 @@ timeout = 60
 
 ---
 
+## Phase 3: MCP 工具集成（2026-12-26 完成）
+
+### 3.1 交付物
+
+| 文件 | Commit | 说明 |
+|------|--------|------|
+| `tools/factory-mcp/src/index.ts` | 3756041 | MCP 服务器核心代码 |
+| `tools/factory-mcp/package.json` | 3756041 | 依赖配置 |
+| `tools/factory-mcp/tsconfig.json` | 3756041 | TypeScript 配置 |
+| `tools/factory-mcp/.gitignore` | 3756041 | Git 忽略规则 |
+
+### 3.2 实现工具
+
+| 工具 | 功能 | 测试状态 |
+|------|------|---------|
+| `list_modules` | 列出所有模块（4 packages, 41 targets） | ✅ 通过 |
+| `read_module` | 读取模块详情（Package.swift） | ✅ 通过 |
+| `build` | 构建项目或模块 | ✅ 通过 |
+| `test` | 运行测试 | ✅ 通过 |
+| `lint_deps` | 依赖规则检查（15 warnings） | ✅ 通过 |
+| `dependency_audit` | 依赖审计报告 | ✅ 通过 |
+| `workflow_status` | 工作流状态 | ✅ 通过 |
+
+### 3.3 实现资源
+
+| 资源 | URI | 说明 |
+|------|-----|------|
+| WORKFLOW.md | `file:///workflow` | 项目工作流（6 phases） |
+| agent-coordination/README.md | `file:///agent-coordination` | Agent 协调机制 |
+
+### 3.4 使用方式
+
+```bash
+# 构建
+cd tools/factory-mcp && npm install && npm run build
+
+# 测试
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node dist/index.js
+
+# 配置到 Claude Code / Codex
+# 在 MCP 配置中添加：
+{
+  "mcpServers": {
+    "factory-mcp": {
+      "command": "node",
+      "args": ["tools/factory-mcp/dist/index.js"]
+    }
+  }
+}
+```
+
+---
+
 ## 七、Phase 4: 权限与安全模型
 
 ### 7.1 权限系统设计
