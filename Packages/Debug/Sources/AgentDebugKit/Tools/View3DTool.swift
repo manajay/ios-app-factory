@@ -1,10 +1,66 @@
 // View3DTool.swift
-// 3D visualization tools for view hierarchy
+// 3D visualization tools for view hierarchy with performance optimization
 
 import Foundation
 #if canImport(UIKit)
 import UIKit
 #endif
+
+/// Performance-optimized 3D view hierarchy manager
+public final class View3DManager {
+    public static let shared = View3DManager()
+    
+    #if canImport(UIKit)
+    private var viewCache: [Int: WeakViewRef] = [:]
+    private var cacheVersion: Int = 0
+    #endif
+    
+    private init() {}
+    
+    #if canImport(UIKit)
+    /// Weak reference to UIView to avoid retain cycles
+    private final class WeakViewRef {
+        weak var view: UIView?
+        let id: Int
+        let captureVersion: Int
+        
+        init(view: UIView, id: Int, version: Int) {
+            self.view = view
+            self.id = id
+            self.captureVersion = version
+        }
+    }
+    
+    /// Get view by ID from cache
+    public func getView(byID id: Int) -> UIView? {
+        return viewCache[id]?.view
+    }
+    
+    /// Register view in cache
+    public func registerView(_ view: UIView, id: Int) {
+        viewCache[id] = WeakViewRef(view: view, id: id, version: cacheVersion)
+    }
+    
+    /// Clear stale cache entries
+    public func cleanupCache() {
+        viewCache = viewCache.filter { $0.value.view != nil }
+    }
+    
+    /// Increment cache version
+    public func incrementVersion() {
+        cacheVersion += 1
+    }
+    
+    /// Get cache stats
+    public func getCacheStats() -> [String: MCPValue] {
+        cleanupCache()
+        return [
+            "cacheSize": .int(viewCache.count),
+            "version": .int(cacheVersion)
+        ]
+    }
+    #endif
+}
 
 /// Tool: Export 3D visualization data for view hierarchy
 public final class View3DDataTool: MCPToolHandler {
@@ -26,8 +82,14 @@ public final class View3DDataTool: MCPToolHandler {
     
     public func execute(arguments: [String: MCPValue]?) -> MCPToolResult {
         #if canImport(UIKit)
+        let startTime = CFAbsoluteTimeGetCurrent()
+        
         let includeHidden = arguments?["includeHidden"]?.boolValue ?? false
         let maxDepth = arguments?["maxDepth"]?.intValue
+        
+        // Cleanup stale cache entries
+        View3DManager.shared.cleanupCache()
+        View3DManager.shared.incrementVersion()
         
         var nodes: [[String: MCPValue]] = []
         var nodeIndex = 0
@@ -51,10 +113,17 @@ public final class View3DDataTool: MCPToolHandler {
             }
         }
         
+        let endTime = CFAbsoluteTimeGetCurrent()
+        let captureDuration = endTime - startTime
+        
         let result: [String: MCPValue] = [
             "nodeCount": .int(nodes.count),
             "nodes": .array(nodes.map { .dictionary($0) }),
-            "timestamp": .string(ISO8601DateFormatter().string(from: Date()))
+            "timestamp": .string(ISO8601DateFormatter().string(from: Date())),
+            "performance": .dictionary([
+                "captureDuration": .double(captureDuration),
+                "cacheSize": .int(View3DManager.shared.getCacheStats()["cacheSize"]?.intValue ?? 0)
+            ])
         ]
         
         return MCPToolResult(content: [.text(jsonString(result))])
@@ -75,6 +144,9 @@ public final class View3DDataTool: MCPToolHandler {
     ) {
         let currentID = nodeIndex
         nodeIndex += 1
+        
+        // Register view in cache for fast lookup
+        View3DManager.shared.registerView(view, id: currentID)
         
         // Get window coordinates
         let windowFrame = view.superview?.convert(view.frame, to: nil) ?? view.frame
@@ -182,9 +254,9 @@ public final class ViewSnapshotTool: MCPToolHandler {
         
         let scale = CGFloat(arguments?["scale"]?.doubleValue ?? 1.0)
         
-        // Find the view by ID
-        guard let view = findViewByID(targetID) else {
-            return MCPToolResult(content: [.text("View not found with ID: \(targetID)")], isError: true)
+        // Find the view by ID from cache (O(1) lookup)
+        guard let view = View3DManager.shared.getView(byID: targetID) else {
+            return MCPToolResult(content: [.text("View not found with ID: \(targetID). Run view_3d_data first to populate cache.")], isError: true)
         }
         
         // Capture snapshot
@@ -214,39 +286,6 @@ public final class ViewSnapshotTool: MCPToolHandler {
         return MCPToolResult(content: [.text("View snapshot not available on this platform")], isError: true)
         #endif
     }
-    
-    #if canImport(UIKit)
-    private func findViewByID(_ targetID: Int) -> UIView? {
-        var currentIndex = 0
-        
-        for scene in UIApplication.shared.connectedScenes {
-            guard let windowScene = scene as? UIWindowScene else { continue }
-            
-            for window in windowScene.windows {
-                if let found = searchView(window, targetID: targetID, currentIndex: &currentIndex) {
-                    return found
-                }
-            }
-        }
-        
-        return nil
-    }
-    
-    private func searchView(_ view: UIView, targetID: Int, currentIndex: inout Int) -> UIView? {
-        if currentIndex == targetID {
-            return view
-        }
-        currentIndex += 1
-        
-        for subview in view.subviews {
-            if let found = searchView(subview, targetID: targetID, currentIndex: &currentIndex) {
-                return found
-            }
-        }
-        
-        return nil
-    }
-    #endif
     
     private func jsonString(_ value: [String: MCPValue]) -> String {
         let encoder = JSONEncoder()
@@ -416,9 +455,9 @@ public final class ViewHighlightTool: MCPToolHandler {
         let colorHex = arguments?["color"]?.stringValue ?? "#FF0000"
         let duration = arguments?["duration"]?.doubleValue ?? 3.0
         
-        // Find the view
-        guard let view = findViewByID(targetID) else {
-            return MCPToolResult(content: [.text("View not found with ID: \(targetID)")], isError: true)
+        // Find the view from cache (O(1) lookup)
+        guard let view = View3DManager.shared.getView(byID: targetID) else {
+            return MCPToolResult(content: [.text("View not found with ID: \(targetID). Run view_3d_data first to populate cache.")], isError: true)
         }
         
         // Create highlight overlay
@@ -453,37 +492,6 @@ public final class ViewHighlightTool: MCPToolHandler {
     }
     
     #if canImport(UIKit)
-    private func findViewByID(_ targetID: Int) -> UIView? {
-        var currentIndex = 0
-        
-        for scene in UIApplication.shared.connectedScenes {
-            guard let windowScene = scene as? UIWindowScene else { continue }
-            
-            for window in windowScene.windows {
-                if let found = searchView(window, targetID: targetID, currentIndex: &currentIndex) {
-                    return found
-                }
-            }
-        }
-        
-        return nil
-    }
-    
-    private func searchView(_ view: UIView, targetID: Int, currentIndex: inout Int) -> UIView? {
-        if currentIndex == targetID {
-            return view
-        }
-        currentIndex += 1
-        
-        for subview in view.subviews {
-            if let found = searchView(subview, targetID: targetID, currentIndex: &currentIndex) {
-                return found
-            }
-        }
-        
-        return nil
-    }
-    
     private func colorFromHex(_ hex: String) -> UIColor {
         var hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines)
         hexSanitized = hexSanitized.replacingOccurrences(of: "#", with: "")
