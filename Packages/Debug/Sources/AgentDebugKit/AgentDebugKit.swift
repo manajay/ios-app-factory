@@ -111,6 +111,12 @@ public final class AgentDebugKit {
         server.registerTool(NetworkMockToggleTool())
         server.registerTool(NetworkMockClearTool())
         server.registerTool(NetworkMockEnableTool())
+        
+        // 3D visualization tools
+        server.registerTool(View3DDataTool())
+        server.registerTool(ViewSnapshotTool())
+        server.registerTool(ViewFindTool())
+        server.registerTool(ViewHighlightTool())
     }
     
     private func registerBuiltinResources() {

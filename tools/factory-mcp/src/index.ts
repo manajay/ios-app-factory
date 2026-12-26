@@ -768,6 +768,63 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         required: ['enabled'],
       },
     },
+    // 3D visualization tools
+    {
+      name: 'ios_app_view_3d_data',
+      description: 'Export 3D visualization data for view hierarchy (z-position, global coordinates, layer depth)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          includeHidden: { type: 'boolean', description: 'Include hidden views (default: false)' },
+          maxDepth: { type: 'number', description: 'Maximum depth to traverse' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_view_snapshot',
+      description: 'Capture snapshot of a specific view by ID',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          id: { type: 'number', description: 'View ID from view_3d_data' },
+          scale: { type: 'number', description: 'Image scale factor (default: 1.0)' },
+        },
+        required: ['id'],
+      },
+    },
+    {
+      name: 'ios_app_view_find',
+      description: 'Find views by type, accessibility identifier, or text content',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          type: { type: 'string', description: 'View class name (e.g., UIButton, UILabel)' },
+          accessibilityIdentifier: { type: 'string', description: 'Accessibility identifier' },
+          text: { type: 'string', description: 'Text content (for UILabel, UIButton, etc.)' },
+        },
+      },
+    },
+    {
+      name: 'ios_app_view_highlight',
+      description: 'Highlight a view on screen with colored border',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: { type: 'string', description: 'Host address (default: 127.0.0.1)' },
+          port: { type: 'number', description: 'Port number (default: 50067)' },
+          id: { type: 'number', description: 'View ID from view_3d_data' },
+          color: { type: 'string', description: 'Highlight color (hex, default: #FF0000)' },
+          duration: { type: 'number', description: 'Duration in seconds (default: 3.0, 0 = permanent)' },
+        },
+        required: ['id'],
+      },
+    },
   ],
 }));
 
@@ -972,6 +1029,41 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const client = new iOSAppClient(args?.host as string, args?.port as number);
       const result = await client.callTool('network_mock_enable', {
         enabled: args?.enabled,
+      });
+      return { content: result.content };
+    }
+    // 3D visualization tools
+    case 'ios_app_view_3d_data': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('view_3d_data', {
+        includeHidden: args?.includeHidden,
+        maxDepth: args?.maxDepth,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_view_snapshot': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('view_snapshot', {
+        id: args?.id,
+        scale: args?.scale,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_view_find': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('view_find', {
+        type: args?.type,
+        accessibilityIdentifier: args?.accessibilityIdentifier,
+        text: args?.text,
+      });
+      return { content: result.content };
+    }
+    case 'ios_app_view_highlight': {
+      const client = new iOSAppClient(args?.host as string, args?.port as number);
+      const result = await client.callTool('view_highlight', {
+        id: args?.id,
+        color: args?.color,
+        duration: args?.duration,
       });
       return { content: result.content };
     }
