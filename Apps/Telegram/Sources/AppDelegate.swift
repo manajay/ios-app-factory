@@ -6,6 +6,7 @@ import ReactiveKit
 import MessageBus
 import Keychain
 import DesignSystem
+import AgentDebugKit
 
 /// Telegram-style messaging app entry point.
 ///
@@ -26,6 +27,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+
+        // --- Agent Debug Kit (DEBUG only) ---
+        #if DEBUG
+        AgentDebugKit.shared.start()
+        logInfo("Telegram", "AgentDebugKit started on port 50067")
+        #endif
 
         // 1. Register services in the service locator.
         registerServices()

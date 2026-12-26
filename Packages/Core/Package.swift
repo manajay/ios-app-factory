@@ -26,7 +26,8 @@ let package = Package(
         .library(name: "Localization", targets: ["Localization"]),
         .library(name: "StateMachine", targets: ["StateMachine"]),
         .library(name: "SecurityKit", targets: ["SecurityKit"]),
-        .library(name: "WebSocketKit", targets: ["WebSocketKit"])
+        .library(name: "WebSocketKit", targets: ["WebSocketKit"]),
+        .library(name: "ServiceRegistry", targets: ["ServiceRegistry"])
     ],
     dependencies: [
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
@@ -208,6 +209,15 @@ let package = Package(
             name: "WebSocketKitTests",
             dependencies: ["WebSocketKit"],
             path: "Tests/WebSocketKitTests"
+        ),
+        .target(
+            name: "ServiceRegistry",
+            dependencies: []
+        ),
+        .testTarget(
+            name: "ServiceRegistryTests",
+            dependencies: ["ServiceRegistry"],
+            path: "Tests/ServiceRegistryTests"
         )
     ]
 )

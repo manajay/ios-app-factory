@@ -6,6 +6,7 @@ import Keychain
 import Persistence
 import Networking
 import ReactiveKit
+import AgentDebugKit
 
 /// BankingApp entry point — demonstrates SecurityBootstrapper for ordered initialization.
 ///
@@ -22,6 +23,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+
+        // --- Agent Debug Kit (DEBUG only) ---
+        #if DEBUG
+        AgentDebugKit.shared.start()
+        logInfo("BankingApp", "AgentDebugKit started on port 50067")
+        #endif
 
         // --- Security bootstrapping ---
         // Each step declares its dependencies; bootstrapper resolves the order.

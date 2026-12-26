@@ -1,0 +1,99 @@
+{
+  "stats": {
+    "packages": 4,
+    "targets": 41,
+    "test_targets": 35
+  },
+  "violations": [
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "Persistence",
+      "message": "declares dependency on 'ReactiveKit' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "MessageBus",
+      "message": "declares dependency on 'ReactiveKit' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "Localization",
+      "message": "declares dependency on 'ReactiveKit' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "StateMachine",
+      "message": "declares dependency on 'ReactiveKit' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "SecurityKit",
+      "message": "declares dependency on 'Keychain' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "SecurityKit",
+      "message": "declares dependency on 'Networking' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "VideoPlayer",
+      "message": "declares dependency on 'VideoPlayerBackend' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "VideoPlayer",
+      "message": "declares dependency on 'ColorManagement' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "VideoPlayer",
+      "message": "declares dependency on 'PlaybackProgress' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "VideoPlayerBackend",
+      "message": "declares dependency on 'VideoCache' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "VideoPlayerBackend",
+      "message": "declares dependency on 'PlaybackSync' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "VideoPlayerBackend",
+      "message": "declares dependency on 'PlaybackProgress' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "SmartBackendFactory",
+      "message": "declares dependency on 'VideoPlayerBackend' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "PlaybackSync",
+      "message": "declares dependency on 'PlaybackProgress' but doesn't import it"
+    },
+    {
+      "level": "warning",
+      "rule": "unused_dependency",
+      "target": "Components",
+      "message": "declares dependency on 'DesignSystem' but doesn't import it"
+    }
+  ]
+}

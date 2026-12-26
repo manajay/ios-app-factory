@@ -1,0 +1,23 @@
+{
+  "name": "@flexkit/preact-renderer",
+  "version": "1.0.0",
+  "description": "FlexKit Preact custom renderer — maps Preact VNode to native components",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": ["flexkit", "preact", "renderer", "native"],
+  "license": "MIT",
+  "dependencies": {
+    "preact": "^10.19.3"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.11",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1",
+    "typescript": "^5.3.3"
+  }
+}

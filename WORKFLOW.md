@@ -417,4 +417,66 @@ cd ts-harness && pnpm test:run -- --coverage
 
 ---
 
+## Agent 协调机制
+
+> 多 Agent 协作开发时，使用 `agent-coordination/` 目录进行任务协调。
+
+### 目录结构
+
+```
+agent-coordination/
+├── claims/              # 任务认领记录
+├── tasks/               # 任务列表
+│   ├── README.md        # 任务说明
+│   └── backlog.md       # 待办任务
+├── announcements/       # 公告
+├── notes/               # 笔记
+└── tools/               # 工具脚本
+    ├── claim.sh         # 认领任务
+    ├── done.sh          # 完成任务
+    └── status.sh        # 查看状态
+```
+
+### 任务类型
+
+| 类型 | 前缀 | 说明 |
+|------|------|------|
+| Screen | S- | 屏幕/界面任务 |
+| Engine | E- | 引擎/核心任务 |
+| Component | C- | 组件任务 |
+| Bug | B- | Bug 修复 |
+| Research | R- | 调研任务 |
+
+### 使用方式
+
+```bash
+# 认领任务
+make agent-claim TASK=S-001 AGENT=Atlas-1
+
+# 完成任务
+make agent-done TASK=S-001 COMMIT=abc1234 EVIDENCE="tests passed"
+
+# 查看状态
+make agent-status
+```
+
+### 协调规则
+
+1. **一个任务只能被一个 Agent 认领**
+2. **完成任务必须提供 commit hash 和证据**
+3. **重要变更需要发布公告**
+4. **Owner bugs 优先级最高**
+
+### 与工作流集成
+
+Agent 协调机制与 WORKFLOW.md 的 6 个 Phase 集成：
+
+- **Phase 1-2（需求/设计）**：创建 R-（Research）任务
+- **Phase 3（研发）**：创建 E-（Engine）、C-（Component）任务
+- **Phase 4（测试）**：创建 B-（Bug）任务
+- **Phase 5（评审）**：创建 S-（Screen）任务
+- **Phase 6（发布）**：发布公告到 `announcements/`
+
+---
+
 
