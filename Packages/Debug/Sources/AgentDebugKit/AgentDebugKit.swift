@@ -97,6 +97,20 @@ public final class AgentDebugKit {
         server.registerTool(NetworkDetailTool())
         server.registerTool(NetworkClearTool())
         server.registerTool(NetworkToggleTool())
+        
+        // Performance monitoring tools
+        server.registerTool(PerformanceMetricsTool())
+        server.registerTool(FPSStartTool())
+        server.registerTool(FPSStopTool())
+        server.registerTool(FPSHistoryTool())
+        
+        // Network mock tools
+        server.registerTool(NetworkMockAddTool())
+        server.registerTool(NetworkMockListTool())
+        server.registerTool(NetworkMockRemoveTool())
+        server.registerTool(NetworkMockToggleTool())
+        server.registerTool(NetworkMockClearTool())
+        server.registerTool(NetworkMockEnableTool())
     }
     
     private func registerBuiltinResources() {
